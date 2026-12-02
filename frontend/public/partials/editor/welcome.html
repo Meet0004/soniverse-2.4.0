@@ -1,58 +1,61 @@
-    <div id="welcome-page-wp">
-        <div class="particles-wp" id="particles-wp" ></div>
-        <div class="content-container-wp">
-            <!-- <div class="logo-container-wp">
-                <div class="logo-wp">
-                  <div class="logo-inner-wp"> </div>
-                </div>
-            </div> -->
-        
-            <div class="title-container-wp">
-                <div class="typing-container-wp">
-                    <span class="typing-text-wp" id="typing-text"></span>
-                    <span class="cursor-wp"></span>
-                </div>
-                <p class="subtitle-wp">This isn't just another code editor—it's your personal development universe</p>
-            </div>
-<!--         
-            <h2 class="subtitle-wp" id="below-subtitle" style="text-align:center;">Why Soniverse?</h2>
-            <h2 class="subtitle-wp">Your all-in-one intelligent coding environment designed to make development smarter, faster, and smoother.</h2> -->
-
-          
-            <div class="features-wp">
-                <div class="feature-wp">
-                    <div class="feature-icon-wp"> <img src="/icons/compilerW.svg"> </div>
-                    <span>Compile &amp; Run</span>
-                </div>
-                <div class="feature-wp">
-                    <div class="feature-icon-wp"> <img src="/icons/devsW.svg"> </div>
-                    <span>Syntax Highlighting</span>
-                </div>
-                <div class="feature-wp">
-                    <div class="feature-icon-wp"> <img src="/icons/livePreviewW.svg"> </div>
-                    <span>Live Web Preview</span>
-                </div>
-                <div class="feature-wp">
-                    <div class="feature-icon-wp"> <img src="/icons/selectfolderW.svg"> </div>
-                    <span>File &amp; Folder Explorer</span>
-                </div>
-                <div class="feature-wp feature-wp-highlight" aria-label="Soniverse's featured capability">
-                    <div class="feature-icon-wp"> <img src="/icons/collabW.svg"> </div>
-                    <span>Real-Time <br>Collab room</span>
-                </div>
-                <div class="feature-wp">
-                    <div class="feature-icon-wp"> <img src="/icons/chatbotW.svg"> </div>
-                    <span>AI Coding Assistant</span>
-                </div>
-                <div class="feature-wp">
-                    <div class="feature-icon-wp"> <img src="/icons/inputW.svg"> </div>
-                    <span>Keyboard Shortcuts</span>
-                </div>
-            </div>
-
-            <button class="enter-button-wp" id="enter-editor-btn">
-                <span>Enter Editor</span>
-                <div class="button-arrow-wp">→</div>
-            </button>
+<div id="welcome-page-wp">
+    <div class="content-container-wp">
+        <div class="welcome-brand-wp">
+            <span class="welcome-brand-mark-wp" aria-hidden="true">&lt;/&gt;</span>
+            <span>Soniverse</span>
         </div>
+
+        <section class="welcome-copy-wp" aria-labelledby="welcome-title-wp">
+            <div class="title-container-wp">
+                <h1 class="typing-container-wp" id="welcome-title-wp" aria-label="Soniverse">
+                    <span class="typing-text-wp" id="typing-text"></span>
+                    <span class="cursor-wp" aria-hidden="true"></span>
+                </h1>
+                <p class="subtitle-wp">This isn't just another code editor. It's your personal development universe.</p>
+            </div>
+
+            <button class="enter-button-wp" id="enter-editor-btn" type="button">
+                <span>Enter Editor</span>
+                <span class="button-arrow-wp" aria-hidden="true">&rarr;</span>
+            </button>
+        </section>
+
+        <section class="orbit-scene-wp" aria-label="Soniverse features">
+            <div class="orbit-ring-wp orbit-ring-outer-wp" aria-hidden="true"></div>
+            <div class="orbit-ring-wp orbit-ring-middle-wp" aria-hidden="true"></div>
+            <div class="orbit-ring-wp orbit-ring-inner-wp" aria-hidden="true"></div>
+            <div class="orbit-core-wp" aria-hidden="true"><span>&lt;/&gt;</span></div>
+
+            <ul class="orbit-features-wp">
+                <li class="orbit-feature-wp orbit-feature-compiler-wp" aria-label="Compile and run code" title="Compile &amp; Run">
+                    <img src="/icons/compilerW.svg" alt="">
+                    <span class="orbit-tooltip-wp">Compile &amp; Run</span>
+                </li>
+                <li class="orbit-feature-wp orbit-feature-syntax-wp" aria-label="Syntax highlighting" title="Syntax Highlighting">
+                    <img src="/icons/devsW.svg" alt="">
+                    <span class="orbit-tooltip-wp">Syntax Highlighting</span>
+                </li>
+                <li class="orbit-feature-wp orbit-feature-preview-wp" aria-label="Live web preview" title="Live Web Preview">
+                    <img src="/icons/livePreviewW.svg" alt="">
+                    <span class="orbit-tooltip-wp">Live Web Preview</span>
+                </li>
+                <li class="orbit-feature-wp orbit-feature-files-wp" aria-label="File and folder explorer" title="File &amp; Folder Explorer">
+                    <img src="/icons/selectfolderW.svg" alt="">
+                    <span class="orbit-tooltip-wp">File &amp; Folder Explorer</span>
+                </li>
+                <li class="orbit-feature-wp orbit-feature-collab-wp" aria-label="Core feature: real-time collaboration room" title="Real-Time Collaboration Room">
+                    <img src="/icons/collabW.svg" alt="">
+                    <span class="orbit-tooltip-wp">Real-Time Collaboration Room</span>
+                </li>
+                <li class="orbit-feature-wp orbit-feature-ai-wp" aria-label="AI coding assistant" title="AI Coding Assistant">
+                    <img src="/icons/chatbotW.svg" alt="">
+                    <span class="orbit-tooltip-wp">AI Coding Assistant</span>
+                </li>
+                <li class="orbit-feature-wp orbit-feature-shortcuts-wp" aria-label="Keyboard shortcuts" title="Keyboard Shortcuts">
+                    <img src="/icons/inputW.svg" alt="">
+                    <span class="orbit-tooltip-wp">Keyboard Shortcuts</span>
+                </li>
+            </ul>
+        </section>
     </div>
+</div>

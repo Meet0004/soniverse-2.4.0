@@ -36,7 +36,6 @@ document.addEventListener('DOMContentLoaded', function() {
     document.getElementById('chitchat-container').style.display = 'none';
     document.getElementById('realWhiteboard').style.display = 'none';
     applyNeoTheme();
-    initParticles();
     initTypingAnimation();
     document.getElementById('enter-editor-btn').addEventListener('click', function() {
         console.log("Enter button clicked");
