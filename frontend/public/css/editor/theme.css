@@ -489,6 +489,13 @@ body {
     color: #93a2bb;
 }
 
+#chitchat-container #status-chitchatV::before,
+#chitchat-container #status-chitchatV::after,
+#chitchat-container #incomingCall-chitchatV .incoming-call-status > span {
+    display: none !important;
+    content: none !important;
+}
+
 #converter-container .header-cc h1,
 #converter-container .header-cc p {
     color: #edf3ff;

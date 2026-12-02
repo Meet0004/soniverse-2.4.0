@@ -19,9 +19,27 @@
         </div>
 
         <div id="incomingCall-chitchatV" class="popup-chitchatV">
-            <h2>Incoming Call</h2>
-            <button id="acceptCall-chitchatV" class="action-button acceptcall-button">Accept Call</button>
-            <button id="rejectCall-chitchatV" class="action-button rejectcall-button">Reject Call</button>
+            <div class="incoming-call-status">
+                Voice call
+            </div>
+            <div class="incoming-call-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.8 19.8 0 0 1 11.19 18a19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.09 3.18 2 2 0 0 1 4.08 1h3a2 2 0 0 1 2 1.72c.12.96.35 1.9.7 2.8a2 2 0 0 1-.45 2.11L8.06 8.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.35 1.84.58 2.8.7A2 2 0 0 1 22 16.92Z" />
+                    <path d="M15 3a6 6 0 0 1 6 6M15 7a2 2 0 0 1 2 2" />
+                </svg>
+            </div>
+            <h2 id="incoming-call-title-chitchatV">Incoming Call</h2>
+            <p class="incoming-call-message">A teammate is ready to talk with you.</p>
+            <div class="incoming-call-actions">
+                <button id="acceptCall-chitchatV" class="action-button acceptcall-button">
+                    <span class="call-button-icon" aria-hidden="true">✓</span>
+                    <span>Accept Call</span>
+                </button>
+                <button id="rejectCall-chitchatV" class="action-button rejectcall-button">
+                    <span class="call-button-icon" aria-hidden="true">×</span>
+                    <span>Reject Call</span>
+                </button>
+            </div>
         </div>
     </div>
     </div><!-- /chitchat-top -->

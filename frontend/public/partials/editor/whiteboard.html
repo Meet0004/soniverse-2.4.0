@@ -1,33 +1,33 @@
     <div id="realWhiteboard">
             <div class="controls-whiteboard">
                 <!-- Drawing Tools Section -->
-                <div class="tool-section">
+                <div class="tool-section drawing-tools-section">
                     <h3>Drawing Tools</h3>
-                    <div class="tool-group">
+                    <div class="tool-group brush-color-group">
                         <label for="colorPicker-whiteboard">Color:</label>
                         <input type="color" id="colorPicker-whiteboard" class="color-picker" value="#000000">
                     </div>
                     
-                    <div class="tool-group">
-                        <label for="brushSize-whiteboard">Brush Size:</label> <br>
+                    <div class="tool-group brush-size-group">
+                        <label for="brushSize-whiteboard">Brush size</label>
                         <input type="range" id="brushSize-whiteboard" min="1" max="100" value="2" class="slider">
                         <span id="brushSizeValue-whiteboard"></span>
                     </div>
                 
-                    <div class="tool-group">
+                    <div class="tool-group palette-group">
                         <div id="basicColors-whiteboard" class="color-palette">
-                            <button id="basic-black" class="color-btn-whiteboard" data-color="#000000" title="Black"> <img src="/icons/brush.png" alt="Black Brush"> </button>
-                            <button id="basic-red"   class="color-btn-whiteboard" data-color="#FF0000" title="Red"> <img src="/icons/brush.png" alt="Black Brush">   </button>
-                            <button id="basic-blue" class="color-btn-whiteboard" data-color="#0000FF" title="Blue"> <img src="/icons/brush.png" alt="Black Brush">  </button><br>
-                            <button id="basic-green" class="color-btn-whiteboard" data-color="#008000" title="Green"><img src="/icons/brush.png" alt="Black Brush">  </button>
-                            <button id="basic-yellow" class="color-btn-whiteboard" data-color="#FFFF00" title="Yellow"><img src="/icons/brush.png" alt="Black Brush"> </button>
+                            <button id="basic-black" class="color-btn-whiteboard" data-color="#000000" title="Black"><img src="/icons/brush.png" alt="Black brush"></button>
+                            <button id="basic-red" class="color-btn-whiteboard" data-color="#FF0000" title="Red"><img src="/icons/brush.png" alt="Red brush"></button>
+                            <button id="basic-blue" class="color-btn-whiteboard" data-color="#0000FF" title="Blue"><img src="/icons/brush.png" alt="Blue brush"></button>
+                            <button id="basic-green" class="color-btn-whiteboard" data-color="#008000" title="Green"><img src="/icons/brush.png" alt="Green brush"></button>
+                            <button id="basic-yellow" class="color-btn-whiteboard" data-color="#FFFF00" title="Yellow"><img src="/icons/brush.png" alt="Yellow brush"></button>
                         </div>
                     </div>
                 </div>
             
                 <!-- Eraser Section -->
-                <div class="tool-section">
-                    <div class="tool-group">
+                <div class="tool-section eraser-section">
+                    <div class="tool-group eraser-size-group">
                         <button id="eraser-whiteboard" class="eraser-btn" title="Eraser">
                             <img src="/icons/erasor.png" id="erasorPNG-whiteboard" alt="Eraser">
                         </button>
@@ -38,12 +38,12 @@
                 </div>
             
                 <!-- Text Tools Section -->
-                <div class="tool-section">
+                <div class="tool-section text-tools-section">
                     <h3>Text Tools</h3>
-                    <div class="tool-group">
+                    <div class="tool-group text-input-group">
                         <input type="text" id="textInput-whiteboard" placeholder="Enter your text" class="text-input">
                     </div>
-                    <div class="tool-group">
+                    <div class="tool-group text-options-group">
                         <label for="textSize-whiteboard">Size:</label>
                         <input type="number" id="textSize-whiteboard" min="10" max="100" value="20" class="number-input">
                         <label for="textColorPicker-whiteboard">Color:</label>
@@ -53,7 +53,7 @@
                 </div>
             
                 <!-- Canvas Actions -->
-                <div class="tool-section">
+                <div class="tool-section canvas-actions-section">
                     <hr>
                     <div class="action-group">
                         <button id="clearCanvas-whiteboard" class="action-btn warning">Clear Canvas</button>
