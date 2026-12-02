@@ -551,7 +551,10 @@ function applyNeoTheme(){
     // }
 
     // Manually update each icon src by removing 'W'
-    document.getElementById('1Logo').src = "/icons/livePreview.svg";
+    const developerEditorIcon = document.getElementById('1Logo');
+    if (developerEditorIcon) {
+        developerEditorIcon.src = "/icons/livePreview.svg";
+    }
     document.getElementById('2Logo').src = "/icons/compiler.svg";
     document.getElementById('3Logo').src = "/icons/run.svg";
     document.getElementById('4Logo').src = "/icons/download.svg";

@@ -1,52 +1,87 @@
-    <div id="converter-container">
-        <div class="header-cc">
-            <h1>Professional Code Converter</h1>
-            <p>Easily convert between HTML, CSS, and JavaScript formats</p>
+<main id="converter-container" aria-label="Code Converter">
+    <header class="header-cc">
+        <div class="converter-title-block">
+            <p class="converter-eyebrow">SONIVERSE <span>/</span> DEVELOPER TOOLS</p>
+            <h1>Code Converter</h1>
+            <p>Transform snippets between HTML, CSS, and JavaScript.</p>
         </div>
-        <div class="input-output-container">
-            <div class="code-section">
-                <div class="code-header">
-                    <label for="sourceLanguage">
-                        <span class="language-indicator-cc" id="sourceLanguageIcon-cc">
-                            <span class="language-icon-cc html-icon-cc"></span>
-                        </span>
-                        <strong>Source Language:</strong>
-                    </label>
-                    <select id="sourceLanguage" class="language-select">
-                        <option value="html">HTML</option>
-                        <option value="css">CSS</option>
-                        <option value="javascript">JavaScript</option>
-                    </select>
-                    <button class="copy-button" onclick="copyText('sourceCode')">Copy</button>
-                </div>
-                <textarea id="sourceCode" placeholder="Enter your source code here..."></textarea>
-            </div>
-            
-            <div class="code-section">
-                <div class="code-header">
-                    <label for="targetLanguage">
-                        <span class="language-indicator-cc" id="targetLanguageIcon-cc">
-                            <span class="language-icon-cc js-icon-cc"></span>
-                        </span>
-                        <strong>Target Language:</strong>
-                    </label>
-                    <select id="targetLanguage" class="language-select">
-                        <option value="javascript">JavaScript</option>
-                        <option value="html">HTML</option>
-                        <option value="css">CSS</option>
-                    </select>
-                    <button class="copy-button" onclick="copyText('targetCode')">Copy</button>
-                </div>
-                <textarea id="targetCode" placeholder="Converted code will appear here..." readonly></textarea>
-            </div>
+        <div class="converter-language-list" aria-label="Supported languages">
+            <span>HTML</span>
+            <span>CSS</span>
+            <span>JavaScript</span>
         </div>
-    
-        <button id="convertButton" onclick="convertCode()">Convert Code</button>
+    </header>
 
-        <div id="message" class="message hidden"></div>
+    <section class="input-output-container" aria-label="Code conversion workspace">
+        <article class="code-section">
+            <header class="code-header">
+                <div class="code-heading">
+                    <span class="code-step" aria-hidden="true">01</span>
+                    <div class="code-heading-copy">
+                        <label for="sourceLanguage">
+                            <span class="language-indicator-cc" id="sourceLanguageIcon-cc" aria-hidden="true">
+                                <span class="language-icon-cc html-icon-cc"></span>
+                            </span>
+                            <strong>Source</strong>
+                        </label>
+                        <span class="code-heading-caption">Choose input language</span>
+                    </div>
+                </div>
+                <select id="sourceLanguage" class="language-select" aria-label="Source language">
+                    <option value="html">HTML</option>
+                    <option value="css">CSS</option>
+                    <option value="javascript">JavaScript</option>
+                </select>
+                <button class="copy-button" type="button" aria-label="Copy source code" onclick="copyText('sourceCode')">Copy</button>
+            </header>
+            <textarea id="sourceCode" aria-label="Source code" placeholder="Paste or type your source code here..." spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+            <footer class="code-footer">
+                <span class="code-footer-dot" aria-hidden="true"></span>
+                <span>Editable source</span>
+                <span class="code-footer-language">INPUT</span>
+            </footer>
+        </article>
 
-        <div id="conversionExplanation" class="explanation hidden">
-            <h3>Conversion Explanation</h3>
-            <p id="explanationText"></p>
-        </div>
+        <article class="code-section">
+            <header class="code-header">
+                <div class="code-heading">
+                    <span class="code-step" aria-hidden="true">02</span>
+                    <div class="code-heading-copy">
+                        <label for="targetLanguage">
+                            <span class="language-indicator-cc" id="targetLanguageIcon-cc" aria-hidden="true">
+                                <span class="language-icon-cc js-icon-cc"></span>
+                            </span>
+                            <strong>Converted output</strong>
+                        </label>
+                        <span class="code-heading-caption">Select output language</span>
+                    </div>
+                </div>
+                <select id="targetLanguage" class="language-select" aria-label="Target language">
+                    <option value="javascript">JavaScript</option>
+                    <option value="html">HTML</option>
+                    <option value="css">CSS</option>
+                </select>
+                <button class="copy-button" type="button" aria-label="Copy converted code" onclick="copyText('targetCode')">Copy</button>
+            </header>
+            <textarea id="targetCode" aria-label="Converted code" placeholder="Your converted code will appear here..." readonly spellcheck="false"></textarea>
+            <footer class="code-footer">
+                <span class="code-footer-dot output-dot" aria-hidden="true"></span>
+                <span>Read-only output</span>
+                <span class="code-footer-language">OUTPUT</span>
+            </footer>
+        </article>
+    </section>
+
+    <div class="converter-action-row">
+        <span class="converter-action-spacer" aria-hidden="true"></span>
+        <button id="convertButton" type="button" onclick="convertCode()">Convert Code</button>
+        <span class="converter-action-spacer" aria-hidden="true"></span>
     </div>
+
+    <div id="message" class="message hidden" role="status" aria-live="polite"></div>
+
+    <section id="conversionExplanation" class="explanation hidden" aria-live="polite">
+        <h3><span class="explanation-mark" aria-hidden="true">i</span> Conversion notes</h3>
+        <p id="explanationText"></p>
+    </section>
+</main>

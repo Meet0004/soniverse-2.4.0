@@ -238,6 +238,7 @@ function convertCode() {
     const messageElement = document.getElementById('message');
 
     messageElement.className = 'message hidden';
+    explanationElement.className = 'explanation hidden';
     
     if (!sourceCode) {
         showMessage('Please enter some code to convert.', 'error');
@@ -257,8 +258,7 @@ function convertCode() {
         targetCodeElement.value = convertedCode;
         explanationTextElement.textContent = explanation;
         explanationElement.className = 'explanation';
-
-        showMessage('Code converted successfully!', 'success');
+        showConversionNotes();
     } catch (error) {
         targetCodeElement.value = '';
         explanationElement.className = 'explanation hidden';
@@ -453,6 +453,16 @@ function showMessage(text, type) {
     setTimeout(() => {
       messageElement.className = 'message hidden';
     }, 3000);
+}
+
+function showConversionNotes() {
+    const explanationElement = document.getElementById('conversionExplanation');
+
+    explanationElement.className = 'explanation';
+    clearTimeout(window.converterNotesTimeout);
+    window.converterNotesTimeout = setTimeout(() => {
+        explanationElement.className = 'explanation hidden';
+    }, 4000);
 }
 
 

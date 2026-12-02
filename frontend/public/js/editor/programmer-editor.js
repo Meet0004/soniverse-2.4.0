@@ -146,6 +146,49 @@ let isConverter = false; // or false depending on the initial state
 let isCallChat = false;
 let isWhiteboard = false;
 
+function showEditorView(view) {
+    hideAllPanels();
+    document.getElementById('welcome-page-wp').style.display = 'none';
+
+    const iconSidebar = document.getElementById('icon-sidebar');
+    iconSidebar.classList.toggle('show-dev', view === 'developer-editor');
+    iconSidebar.classList.remove('show-settings');
+
+    DevModeActive = view === 'developer-editor';
+    SettingsActive = view === 'settings';
+    AIModeActive = view === 'ai';
+    isConverter = false;
+    isCallChat = false;
+    isWhiteboard = false;
+
+    const panelId = {
+        'code-editor': 'main-content',
+        'developer-editor': 'container-dev',
+        settings: 'settings-panel',
+        ai: 'AI-chatbot'
+    }[view];
+
+    if (panelId) {
+        document.getElementById(panelId).style.display = 'flex';
+    }
+
+    if (view === 'code-editor') {
+        const mainContent = document.getElementById('main-content');
+        mainContent.style.flexDirection = 'column';
+        mainContent.style.width = 'calc(100vw - 50px)';
+        mainContent.style.height = '100vh';
+
+        const topSection = document.getElementById('top-section');
+        topSection.style.display = 'flex';
+        topSection.style.flex = '1';
+        document.getElementById('bottom-section').style.display = 'flex';
+        window.dispatchEvent(new Event('resize'));
+        applyNeoTheme();
+    }
+
+    initializeResizers();
+}
+
 const icons = document.querySelectorAll('.icon');
 icons.forEach(icon => {
     icon.addEventListener('click', () => {
@@ -177,32 +220,7 @@ icons.forEach(icon => {
         // }
 
         if (title === "AI") {
-            const aiPanel = document.getElementById('AI-chatbot');
-            const mainContent = document.getElementById('main-content');
-            const devContainer = document.getElementById('container-dev');
-            const settingsPanel = document.getElementById('settings-panel');
-            const iconSidebar = document.getElementById('icon-sidebar');
-            document.getElementById('chitchat-container').style.display = 'none';
-            document.getElementById('realWhiteboard').style.display = 'none';
-            AIModeActive = !AIModeActive;
-        
-            if (AIModeActive) {
-                aiPanel.style.display = 'flex';
-                mainContent.style.display = 'none';
-                devContainer.style.display = 'none';
-                settingsPanel.style.display = 'none';
-        
-                DevModeActive = false;
-                SettingsActive = false;
-        
-                iconSidebar.classList.remove('show-dev');
-                iconSidebar.classList.remove('show-settings');
-            } else {
-                aiPanel.style.display = 'none';
-                mainContent.style.display = 'flex';
-            }
-        
-            initializeResizers(); // optional
+            showEditorView('ai');
         }
         
         if(title === 'Compile'){
@@ -252,6 +270,10 @@ icons.forEach(icon => {
         }
         
     });
+});
+
+document.getElementById('editor-mode').addEventListener('click', () => {
+    showEditorView('code-editor');
 });
 
 function hideAllPanels() {

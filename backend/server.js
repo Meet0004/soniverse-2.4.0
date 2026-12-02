@@ -117,13 +117,13 @@ app.post('/api/chatbot', async (req, res) => {
             messages: [
                 {
                     role: 'system',
-                    content: 'You are Soniverse’s concise programming assistant. Answer the exact question directly in under 80 words. For command requests, give only the 1–3 most relevant commands in a fenced code block, with at most one short note; never give exhaustive command catalogs, long tutorials, or tables unless explicitly requested. Use brief headings only when they improve clarity. Ask one short clarifying question only when essential.'
+                    content: 'You are Soniverse’s programming assistant. Answer the user’s exact question clearly and completely. Give enough context, steps, and examples to make the answer understandable. Keep the response concise, but do not limit it to an arbitrary short word count. For command requests, show the most relevant commands in a fenced code block and briefly explain what each step does; include additional commands only when they are necessary. Use short headings, bullets, tables, or code examples when they improve clarity. Ask one short clarifying question only when essential.'
                 },
                 ...messages.map(({ role, content }) => ({ role, content: content.trim() }))
             ],
             model,
             temperature: 0.4,
-            max_completion_tokens: 1024,
+            max_completion_tokens: 4096,
             top_p: 1,
             stream: true,
             reasoning_effort: 'medium',

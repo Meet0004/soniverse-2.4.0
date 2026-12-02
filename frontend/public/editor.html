@@ -61,8 +61,28 @@
     <div id="icon-sidebar">
         <!-- Non-functional /icons -->
         <!-- <div class="icon active" id="logo"></div> -->
+        <a class="icon" href="/" data-action="Home" data-tooltip="Home" aria-label="Home" id="home-mode">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m3 10 9-7 9 7"></path>
+                <path d="M5 9v12h14V9"></path>
+                <path d="M9 21v-7h6v7"></path>
+            </svg>
+        </a>
+        <button class="icon" type="button" data-action="Code Editor" data-tooltip="Code Editor" aria-label="Code Editor" id="editor-mode">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                <path d="M3 9h18M8 14l-2 2 2 2M12 18l2-4"></path>
+            </svg>
+        </button>
         
-        <div class="icon active" data-action="Dev mode" data-tooltip="Developer Editor" aria-label="Developer Editor" id="dev-mode"">           <img src="/icons/livePreviewW.svg"    id="1Logo" style="filter: brightness(0) saturate(100%) invert(5%) sepia(23%) saturate(2000%) hue-rotate(196deg) brightness(95%) contrast(105%);"> </div>
+        <div class="icon" data-action="Dev mode" data-tooltip="Developer Editor" aria-label="Developer Editor" id="dev-mode">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="8" height="8" rx="1.5"></rect>
+                <rect x="13" y="3" width="8" height="5" rx="1.5"></rect>
+                <rect x="13" y="10" width="8" height="11" rx="1.5"></rect>
+                <rect x="3" y="13" width="8" height="8" rx="1.5"></rect>
+            </svg>
+        </div>
         <div class="icon active" data-action="Compile" data-tooltip="Compile code" aria-label="Compile code" id="compileIcon"">         <img  src="/icons/compilerW.svg"      id="2Logo"> </div>
         <div class="icon active" data-action="Run" data-tooltip="Run code" aria-label="Run code" id="runIcon"">                 <img src="/icons/runW.svg"            id="3Logo"> </div>
         <div class="icon active" data-action="Save" data-tooltip="Save code" aria-label="Save code" id="saveIcon"">               <img src="/icons/downloadW.svg"       id="4Logo"> </div>
@@ -75,10 +95,10 @@
         <div class="icon active" data-action="CSS" data-tooltip="CSS panel" aria-label="CSS panel" id="css-icon"">                <img src="/icons/cssW.svg"             id="14Logo"style="filter: brightness(0) saturate(100%) invert(5%) sepia(23%) saturate(2000%) hue-rotate(196deg) brightness(95%) contrast(105%);">    </div>
         <div class="icon active" data-action="JS" data-tooltip="JavaScript panel" aria-label="JavaScript panel" id="js-icon"">                  <img src="/icons/jsW.svg"              id="15Logo"style="filter: brightness(0) saturate(100%) invert(5%) sepia(23%) saturate(2000%) hue-rotate(196deg) brightness(95%) contrast(105%);">    </div>
         <!-- <div class="icon active" title="Preview" id="preview-icon"> </div> -->
-        <div class="icon active" data-action="converter" data-tooltip="Code Converter" aria-label="Code Converter" id="converter"">         <img src="/icons/codeConverterW.svg"   id="16Logo"style="filter: brightness(0) saturate(100%) invert(5%) sepia(23%) saturate(2000%) hue-rotate(196deg) brightness(95%) contrast(105%);">    </div>
+        <div class="icon active" data-action="converter" data-tooltip="Core feature: Code Converter" aria-label="Code Converter, core feature" id="converter"">         <img src="/icons/codeConverterW.svg"   id="16Logo"style="filter: brightness(0) saturate(100%) invert(5%) sepia(23%) saturate(2000%) hue-rotate(196deg) brightness(95%) contrast(105%);">    </div>
         <div class="icon active" data-action="Sample-HTML" data-tooltip="Load sample project" aria-label="Load sample project" id="sampleDev"">       <img src="/icons/sampleCodeW.svg"      id="17Logo"style="filter: brightness(0) saturate(100%) invert(5%) sepia(23%) saturate(2000%) hue-rotate(196deg) brightness(95%) contrast(105%);">    </div>
         
-        <div class="icon active" data-action="call-chat" data-tooltip="Collab Room" aria-label="Collab Room" id="realTimeFeatures"">      <img src="/icons/collabW.svg"      id="60Logo"style="filter: brightness(0) saturate(100%) invert(5%) sepia(23%) saturate(2000%) hue-rotate(196deg) brightness(95%) contrast(105%);">    </div>
+        <div class="icon active" data-action="call-chat" data-tooltip="Core feature: Collab Room" aria-label="Collab Room, core feature" id="realTimeFeatures"">      <img src="/icons/collabW.svg"      id="60Logo"style="filter: brightness(0) saturate(100%) invert(5%) sepia(23%) saturate(2000%) hue-rotate(196deg) brightness(95%) contrast(105%);">    </div>
         <div class="icon active" data-action="whiteboard" data-tooltip="Collaborative Whiteboard" aria-label="Collaborative Whiteboard" id="realTimeWhiteboard"">      <img src="/icons/whiteboardW.svg"      id="61Logo"style="filter: brightness(0) saturate(100%) invert(5%) sepia(23%) saturate(2000%) hue-rotate(196deg) brightness(95%) contrast(105%);">    </div>
 
         <div class="icon active" data-action="Settings" data-tooltip="Settings &amp; shortcuts" aria-label="Settings and shortcuts" id="settings-mode"">      <img src="/icons/settingsW.svg"        id="12Logo"style="filter: brightness(0) saturate(100%) invert(5%) sepia(23%) saturate(2000%) hue-rotate(196deg) brightness(95%) contrast(105%);">    </div>

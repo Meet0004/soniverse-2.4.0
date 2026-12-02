@@ -38,25 +38,7 @@ document.addEventListener('DOMContentLoaded', function() {
     applyNeoTheme();
     initTypingAnimation();
     document.getElementById('enter-editor-btn').addEventListener('click', function() {
-        console.log("Enter button clicked");
-        document.getElementById('welcome-page-wp').style.display = 'none';
-
-        const mainContent = document.getElementById('main-content');
-        mainContent.style.display = 'flex';
-        mainContent.style.flexDirection = 'column';
-        mainContent.style.width = 'calc(100vw - 50px)';
-        mainContent.style.height = 'calc(100vh)';
-
-        const topSection = document.getElementById('top-section');
-        topSection.style.display = 'flex';
-        topSection.style.flex = '1';
-
-        const bottomSection = document.getElementById('bottom-section');
-        bottomSection.style.display = 'flex';
-
-        window.dispatchEvent(new Event('resize'));
-
-        initializeResizers();
+        showEditorView('code-editor');
         applyNeoTheme();
     });
 });

@@ -10,29 +10,7 @@ let SettingsActive = false;
 document.getElementById('settings-panel').style.display = 'none';
 
 document.getElementById('settings-mode').addEventListener('click', () => {
-    const iconSidebar = document.getElementById('icon-sidebar');
-    const mainContent = document.getElementById('main-content');
-    const settingsPanel = document.getElementById('settings-panel');
-    document.getElementById('chitchat-container').style.display = 'none';
-    document.getElementById('realWhiteboard').style.display = 'none';
-    document.getElementById('converter-container').style.display = 'none';
-    document.getElementById('converter-container').style.display = 'none';
-    document.getElementById('AI-chatbot').style.display = 'none';
-    if (!SettingsActive) {
-        iconSidebar.classList.add('show-settings');
-        mainContent.style.display = 'none';
-        settingsPanel.style.display = 'flex';
-        SettingsActive = true;
-    } else {
-        iconSidebar.classList.remove('show-settings');
-
-        settingsPanel.style.display = 'none';
-        mainContent.style.display = 'flex';
-        SettingsActive = false;
-
-    }
-
-    initializeResizers();
+    showEditorView('settings');
 });
 
 function adjustDevPanels() {
