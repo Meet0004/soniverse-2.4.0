@@ -12,7 +12,6 @@ socket.on('connect', () => {
     statusElem.classList.remove('disconnected');
     statusElem.classList.add('connected');
 
-    // join the session
     socket.emit('join-session', sessionCode);
 });
 
@@ -22,36 +21,9 @@ socket.on('disconnect', () => {
     statusElem.classList.add('disconnected');
 });
 
-socket.on('reconnect', () => {
-    statusElem.textContent = 'Connected';
-    statusElem.classList.remove('disconnected');
-    statusElem.classList.add('connected');
-
-    // rejoin the session
-    socket.emit('join-session', sessionCode);
-});
 socket.on('user-count', (data) => {
     usersCountElem.textContent = `Users: ${data.count}`;
 });
-// // detecting text changes and emit to server
-// editorInstance.on("change", () => {
-//     socket.emit("code-update", editorInstance.getValue());
-// });
-
-// // listen for updates from the server
-// socket.on("code-update", (content) => {
-//     if (editorInstance.getValue() !== content) {
-//         editorInstance.setValue(content);
-//     }
-// });
-
-
-// room ID
-const urlParams = new URLSearchParams(window.location.search);
-let roomId = urlParams.get("room") || Math.random().toString(36).substr(2, 8);
-
-
-
 //********************************** Voice chat **********************************
 //********************************** Voice chat **********************************
 //********************************** Voice chat **********************************
@@ -77,13 +49,19 @@ function connectSocket() {
         document.getElementById('status-chitchatV').style.color = 'var(--accent-green)';
     });
 
-    socket.on('offer', (offer) => {
-        showIncomingCall(offer);
+    socket.on('offer', async (encryptedOffer) => {
+        try {
+            showIncomingCall(await window.sessionCrypto.decryptJson(encryptedOffer));
+        } catch (error) {
+            console.error('Could not decrypt the incoming call offer:', error);
+            setCallStatus('Could not read the incoming call signal');
+        }
     });
 
-    socket.on('answer', async (answer) => {
+    socket.on('answer', async (encryptedAnswer) => {
         if (!peerConnection) return;
         try {
+            const answer = await window.sessionCrypto.decryptJson(encryptedAnswer);
             await peerConnection.setRemoteDescription(new RTCSessionDescription(answer));
             await flushPendingIceCandidates();
         } catch (error) {
@@ -92,7 +70,14 @@ function connectSocket() {
         }
     });
 
-    socket.on('ice-candidate', async (candidate) => {
+    socket.on('ice-candidate', async (encryptedCandidate) => {
+        let candidate;
+        try {
+            candidate = await window.sessionCrypto.decryptJson(encryptedCandidate);
+        } catch (error) {
+            console.error('Could not decrypt the call ICE candidate:', error);
+            return;
+        }
         if (!peerConnection || !peerConnection.remoteDescription) {
             pendingIceCandidates.push(candidate);
             return;
@@ -105,7 +90,14 @@ function connectSocket() {
         }
     });
 
-    socket.on('end-call', () => endCall(false));
+    socket.on('end-call', async (encryptedSignal) => {
+        try {
+            await window.sessionCrypto.decryptJson(encryptedSignal);
+            endCall(false);
+        } catch (error) {
+            console.error('Could not decrypt the call termination signal:', error);
+        }
+    });
     socket.on('disconnect', () => {
         endCall(false);
     });
@@ -138,7 +130,12 @@ async function initializePeerConnection() {
 
     peerConnection.onicecandidate = (event) => {
         if (event.candidate) {
-            socket.emit('ice-candidate', event.candidate);
+            window.sessionCrypto.encryptJson(event.candidate.toJSON())
+                .then((encryptedCandidate) => socket.emit('ice-candidate', encryptedCandidate))
+                .catch((error) => {
+                    console.error('Could not encrypt the call ICE candidate:', error);
+                    setCallStatus('Could not secure the call signal');
+                });
         }
     };
 
@@ -176,7 +173,7 @@ async function startCall() {
 
         const offer = await peerConnection.createOffer();
         await peerConnection.setLocalDescription(offer);
-        socket.emit('offer', offer);
+        socket.emit('offer', await window.sessionCrypto.encryptJson(offer));
 
         document.getElementById('startCall-chitchatV').disabled = true;
         document.getElementById('endCall-chitchatV').disabled = false;
@@ -208,7 +205,11 @@ function endCall(notifyPeer = true) {
     cleanupCall();
     document.getElementById('incomingCall-chitchatV').style.display = 'none';
     setCallStatus('Call ended', 'var(--accent-red)');
-    if (notifyPeer && socket.connected) socket.emit('end-call');
+    if (notifyPeer && socket.connected) {
+        window.sessionCrypto.encryptJson({ ended: true })
+            .then((encryptedSignal) => socket.emit('end-call', encryptedSignal))
+            .catch((error) => console.error('Could not encrypt the call termination signal:', error));
+    }
 }
 
 // popup hai ye
@@ -237,7 +238,7 @@ async function acceptCall(offer) {
 
         const answer = await peerConnection.createAnswer();
         await peerConnection.setLocalDescription(answer);
-        socket.emit('answer', answer);
+        socket.emit('answer', await window.sessionCrypto.encryptJson(answer));
         document.getElementById('incomingCall-chitchatV').style.display = 'none';
         document.getElementById('startCall-chitchatV').disabled = true;
         document.getElementById('endCall-chitchatV').disabled = false;
@@ -245,7 +246,11 @@ async function acceptCall(offer) {
     } catch (error) {
         console.error('Error accepting call:', error);
         cleanupCall();
-        if (socket.connected) socket.emit('end-call');
+        if (socket.connected) {
+            window.sessionCrypto.encryptJson({ ended: true })
+                .then((encryptedSignal) => socket.emit('end-call', encryptedSignal))
+                .catch((signalError) => console.error('Could not encrypt the call termination signal:', signalError));
+        }
         setCallStatus(error.message || 'Could not accept the call');
     }
 }
@@ -285,30 +290,48 @@ const usersList = document.getElementById('users-list-chitchat');
 const typingIndicator = document.getElementById('typing-indicator-chitchat');
 const fileUpload = document.getElementById('file-upload-chitchat');
 const filePreviewContainer = document.getElementById('file-preview-container-chitchat');
-const audioPreviewContainer = document.getElementById('audio-preview-container-chitchat');
 const progressBar = document.getElementById('file-upload-progress-bar-chitchat');
 const progressContainer = document.querySelector('.file-upload-progress-chitchat');
-const recordButton = document.getElementById('record-button-chitchat');
-const audioTime = document.getElementById('audio-time-chitchat');
 
 let username = '';
+let chatJoinAttempt = 0;
 let typingTimeout = null;
 let currentFile = null;
-let mediaRecorder = null;
-let audioChunks = [];
-let isRecording = false;
-let recordingStartTime = 0;
-let recordingTimer = null;
-let audioBlob = null;
 
 // Join chat function
 joinButton.addEventListener('click', () => {
-    username = usernameInput.value.trim();
-    if (username) {
-        socket.emit('join', username);
-        loginScreen.style.display = 'none';
-        chatScreen.style.display = 'grid';
-        messageInput.focus();
+    const requestedUsername = usernameInput.value.trim();
+    if (requestedUsername && !joinButton.disabled) {
+        const attempt = ++chatJoinAttempt;
+        joinButton.disabled = true;
+        const joinTimeout = window.setTimeout(() => {
+            if (attempt !== chatJoinAttempt) return;
+            joinButton.disabled = false;
+            alert('The chat is not responding. Check your connection and try again.');
+        }, 5000);
+
+        socket.emit('join', requestedUsername, (response) => {
+            if (attempt !== chatJoinAttempt) return;
+            window.clearTimeout(joinTimeout);
+            if (!response || typeof response.username !== 'string') {
+                joinButton.disabled = false;
+                alert(response && response.error
+                    ? response.error
+                    : 'Could not join the chat. Please try again.');
+                return;
+            }
+
+            username = response.username;
+            loginScreen.style.display = 'none';
+            chatScreen.style.display = 'grid';
+            messageInput.focus();
+            if (username !== requestedUsername) {
+                renderChatMessage({
+                    user: 'System',
+                    text: `That name was already in use. You joined as ${username}.`
+                });
+            }
+        });
     }
 });
 
@@ -360,126 +383,46 @@ fileUpload.addEventListener('change', (e) => {
     }
 });
 
-// Audio recording functionality
-recordButton.addEventListener('click', () => {
-    if (isRecording) {
-        stopRecording();
-    } else {
-        startRecording();
-    }
-});
-
-async function startRecording() {
-    try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        mediaRecorder = new MediaRecorder(stream);
-        audioChunks = [];
-
-        mediaRecorder.addEventListener('dataavailable', event => {
-            audioChunks.push(event.data);
-        });
-
-        mediaRecorder.addEventListener('stop', () => {
-            const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
-            createAudioPreview(audioBlob);
-        });
-
-        mediaRecorder.start();
-        isRecording = true;
-        recordButton.classList.add('recording');
-        recordButton.textContent = '⏹️';
-        recordButton.title = 'Stop recording';
-
-        recordingStartTime = Date.now();
-        updateRecordingTime();
-        recordingTimer = setInterval(updateRecordingTime, 1000);   
-    } catch (error) {
-        console.error('Error accessing microphone:', error);
-        alert('Unable to access microphone. Please make sure you have given permission.');
-    }
-}
-
-function stopRecording() {
-    if (mediaRecorder && isRecording) {
-        mediaRecorder.stop();
-        mediaRecorder.stream.getTracks().forEach(track => track.stop());
-
-        isRecording = false;
-        recordButton.classList.remove('recording');
-        recordButton.textContent = '🎤';
-        recordButton.title = 'Record audio';
-
-        clearInterval(recordingTimer);
-        audioTime.textContent = '';
-    }
-}
-
-function updateRecordingTime() {
-    const duration = Math.floor((Date.now() - recordingStartTime) / 1000);
-    const minutes = Math.floor(duration / 60).toString().padStart(2, '0');
-    const seconds = (duration % 60).toString().padStart(2, '0');
-    audioTime.textContent = `${minutes}:${seconds}`;
-}
-
-function createAudioPreview(blob) {
-    audioBlob = blob;
-    audioPreviewContainer.innerHTML = '';
-    const previewElement = document.createElement('div');
-    previewElement.className = 'audio-preview-chitchat';
-
-    const audio = document.createElement('audio');
-    audio.controls = true;
-    audio.src = URL.createObjectURL(blob);
-    audio.className = 'audio-player-chitchat';
-
-    const clearButton = document.createElement('span');
-    clearButton.textContent = '✖';
-    clearButton.className = 'clear-file-chitchat';
-    clearButton.addEventListener('click', () => {
-        audioPreviewContainer.innerHTML = '';
-        audioBlob = null;
-    });
-
-    previewElement.appendChild(audio);
-    previewElement.appendChild(clearButton);
-    audioPreviewContainer.appendChild(previewElement);
-}
-
 const uploadFile = (file) => {
     return new Promise((resolve, reject) => {
-        const formData = new FormData();
-        formData.append('file', file);
+        file.arrayBuffer().then((fileBytes) => window.sessionCrypto.encryptBytes(fileBytes))
+            .then((encryptedFile) => {
+                const formData = new FormData();
+                const ciphertext = new Blob([encryptedFile.ciphertext], { type: 'application/octet-stream' });
+                formData.append('file', ciphertext, 'attachment.enc');
 
-        const xhr = new XMLHttpRequest();
-
-        xhr.upload.onprogress = (e) => {
-            if (e.lengthComputable) {
-                const percentComplete = (e.loaded / e.total) * 100;
-                progressBar.style.width = percentComplete + '%';
-            }
-        };
-
-        xhr.onloadstart = () => {
-            progressContainer.style.display = 'block';
-            progressBar.style.width = '0%';
-        };
-
-        xhr.onload = () => {
-            if (xhr.status === 200) {
-                progressContainer.style.display = 'none';
-                resolve(JSON.parse(xhr.responseText));
-            } else {
-                reject(new Error('Upload failed'));
-            }
-        };
-
-        xhr.onerror = () => {
-            progressContainer.style.display = 'none';
-            reject(new Error('Network error'));
-        };
-
-        xhr.open('POST', '/upload', true);
-        xhr.send(formData);
+                const xhr = new XMLHttpRequest();
+                xhr.upload.onprogress = (event) => {
+                    if (event.lengthComputable) {
+                        progressBar.style.width = `${(event.loaded / event.total) * 100}%`;
+                    }
+                };
+                xhr.onloadstart = () => {
+                    progressContainer.style.display = 'block';
+                    progressBar.style.width = '0%';
+                };
+                xhr.onload = () => {
+                    progressContainer.style.display = 'none';
+                    if (xhr.status === 200) {
+                        try {
+                            resolve({ ...JSON.parse(xhr.responseText), iv: encryptedFile.iv });
+                        } catch (error) {
+                            reject(error);
+                        }
+                    } else {
+                        reject(new Error('Encrypted attachment upload failed.'));
+                    }
+                };
+                xhr.onerror = () => {
+                    progressContainer.style.display = 'none';
+                    reject(new Error('Network error while uploading the encrypted attachment.'));
+                };
+                xhr.open('POST', '/upload', true);
+                xhr.setRequestHeader('X-Session-ID', sessionCode);
+                xhr.setRequestHeader('X-Session-Proof', socket.auth.accessProof);
+                xhr.send(formData);
+            })
+            .catch(reject);
     });
 };
 
@@ -489,39 +432,28 @@ const sendMessage = async () => {
     try {
         if (currentFile) {
             sendButton.disabled = true;
-            const fileData = await uploadFile(currentFile);
-
-            socket.emit('sendFile', {
+            const file = currentFile;
+            const fileData = await uploadFile(file);
+            const metadata = await window.sessionCrypto.encryptJson({
+                user: username,
                 filePath: fileData.filePath,
-                fileType: fileData.fileType,
-                originalName: fileData.originalName
+                iv: fileData.iv,
+                fileType: file.type.startsWith('image/') ? 'image' : 'file',
+                mimeType: file.type || 'application/octet-stream',
+                originalName: file.name
             });
+            socket.emit('sendFile', metadata);
 
             filePreviewContainer.innerHTML = '';
             currentFile = null;
             fileUpload.value = '';
         }
 
-        if (audioBlob) {
-            sendButton.disabled = true;
-            const audioFile = new File([audioBlob], 'audio-message.webm', { 
-                type: audioBlob.type 
-            });
-
-            const audioData = await uploadFile(audioFile);
-
-            socket.emit('sendFile', {
-                filePath: audioData.filePath,
-                fileType: 'audio',
-                originalName: 'Audio Message'
-            });
-
-            audioPreviewContainer.innerHTML = '';
-            audioBlob = null;
-        }
-
         if (message) {
-            socket.emit('sendMessage', message);
+            socket.emit('sendMessage', await window.sessionCrypto.encryptJson({
+                user: username,
+                text: message
+            }));
             messageInput.value = '';
         }
 
@@ -552,6 +484,20 @@ messageInput.addEventListener('input', () => {
 });
 
 socket.on('message', (message) => {
+    if (message.user !== 'System') {
+        window.sessionCrypto.decryptJson(message).then(renderChatMessage).catch((error) => {
+            console.error('Could not decrypt a chat message:', error);
+            renderChatMessage({
+                user: 'System',
+                text: 'A message could not be decrypted. Confirm that everyone has the correct access code.'
+            });
+        });
+        return;
+    }
+    renderChatMessage(message);
+});
+
+function renderChatMessage(message) {
     const messageElement = document.createElement('div');
     const messageInfo = document.createElement('div');
     messageInfo.className = 'message-info-chitchat';
@@ -573,9 +519,29 @@ socket.on('message', (message) => {
 
     messagesContainer.appendChild(messageElement);
     messagesContainer.scrollTop = messagesContainer.scrollHeight;
+}
+
+socket.on('fileMessage', async (encryptedFileMessage) => {
+    try {
+        const data = await window.sessionCrypto.decryptJson(encryptedFileMessage);
+        const response = await fetch(data.filePath);
+        if (!response.ok) throw new Error(`Attachment download failed (${response.status}).`);
+        const ciphertext = await response.arrayBuffer();
+        const plaintext = await window.sessionCrypto.decryptBytes(ciphertext, data.iv);
+        data.filePath = URL.createObjectURL(new Blob([plaintext], {
+            type: data.mimeType || 'application/octet-stream'
+        }));
+        renderFileMessage(data);
+    } catch (error) {
+        console.error('Could not decrypt the chat attachment:', error);
+        renderChatMessage({
+            user: 'System',
+            text: 'An attachment could not be decrypted. Confirm that everyone has the correct access code.'
+        });
+    }
 });
 
-socket.on('fileMessage', (data) => {
+function renderFileMessage(data) {
     const messageElement = document.createElement('div');
     const messageInfo = document.createElement('div');
     messageInfo.className = 'message-info-chitchat';
@@ -641,7 +607,7 @@ socket.on('fileMessage', (data) => {
     messageElement.appendChild(fileContent);
     messagesContainer.appendChild(messageElement);
     messagesContainer.scrollTop = messagesContainer.scrollHeight;
-});
+}
 
 socket.on('usersList', (users) => {
     usersList.innerHTML = '';

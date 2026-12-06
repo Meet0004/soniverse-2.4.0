@@ -38,13 +38,6 @@
 .connected { color: var(--cc-ready); }
 .disconnected { color: var(--cc-danger); }
 
-.session-code {
-    font-family: var(--cc-mono);
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: var(--cc-accent);
-}
-
 .copy-link {
     background: linear-gradient(135deg, var(--cc-btn-1), var(--cc-btn-2));
     color: #fff;
@@ -57,6 +50,67 @@
     transition: filter 0.2s, transform 0.15s;
 }
 .copy-link:hover { filter: brightness(1.12); transform: translateY(-1px); }
+
+.session-auth-gate {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: rgba(5, 9, 17, 0.94);
+}
+
+.session-auth-gate[hidden] { display: none; }
+
+.session-auth-card {
+    width: min(100%, 420px);
+    display: grid;
+    gap: 14px;
+    padding: 28px;
+    color: var(--cc-text);
+    background: var(--cc-panel);
+    border: 1px solid var(--cc-border-strong);
+    border-radius: 16px;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.38);
+    font-family: 'Inter', system-ui, sans-serif;
+}
+
+.session-auth-card h1,
+.session-auth-card p { margin: 0; }
+.session-auth-card h1 { font-size: 22px; }
+.session-auth-card p { color: var(--cc-dim); line-height: 1.5; }
+.session-auth-card label { font-size: 13px; font-weight: 600; }
+.session-auth-card input {
+    width: 100%;
+    padding: 12px;
+    color: var(--cc-text);
+    background: var(--cc-input);
+    border: 1px solid var(--cc-border-strong);
+    border-radius: 8px;
+    font: 600 20px/1.2 var(--cc-mono);
+    letter-spacing: 0.12em;
+}
+.session-auth-card button {
+    padding: 12px 16px;
+    color: #fff;
+    background: linear-gradient(135deg, var(--cc-btn-1), var(--cc-btn-2));
+    border: 0;
+    border-radius: 8px;
+    font: 600 14px/1.2 'Inter', system-ui, sans-serif;
+    cursor: pointer;
+}
+.session-auth-card .session-auth-error { color: var(--cc-danger); }
+.session-auth-card .session-auth-create {
+    font-size: 12px;
+    text-align: center;
+}
+.session-auth-create a {
+    color: var(--cc-accent);
+    font-weight: 600;
+    text-decoration: none;
+}
+.session-auth-create a:hover { text-decoration: underline; }
 
 .copied {
     margin-left: 8px;
@@ -709,7 +763,7 @@
 
 .file-message-image-chitchat:hover { filter: brightness(1.08); }
 
-/* Voice recordings: fixed readable width, always visible */
+/* Received audio attachments */
 .audio-message-chitchat {
     display: block;
     width: 260px;
@@ -778,16 +832,14 @@
     color: var(--cc-dim);
 }
 
-/* ---------- Attachment / recording previews (above the input) ---------- */
-#file-preview-container-chitchat,
-#audio-preview-container-chitchat {
+/* ---------- Attachment preview (above the input) ---------- */
+#file-preview-container-chitchat {
     padding: 10px 16px;
     background: var(--cc-raised);
     border-top: 1px solid var(--cc-border);
 }
 
-#file-preview-container-chitchat:empty,
-#audio-preview-container-chitchat:empty { display: none; }
+#file-preview-container-chitchat:empty { display: none; }
 
 #file-preview-container-chitchat > img {
     display: block;
@@ -814,23 +866,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-}
-
-.audio-preview-chitchat {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 0;
-    padding: 8px 12px;
-    background: var(--cc-input);
-    border: 1px solid var(--cc-border);
-    border-radius: 12px;
-}
-
-.audio-preview-chitchat .audio-player-chitchat {
-    flex: 1;
-    min-width: 0;
-    height: 36px;
 }
 
 .clear-file-chitchat {
@@ -880,16 +915,14 @@
     box-shadow: 0 0 0 3px var(--cc-accent-ring);
 }
 
-.file-upload-container-chitchat,
-.audio-controls-chitchat {
+.file-upload-container-chitchat {
     display: flex;
     align-items: center;
     gap: 8px;
     margin-left: 0;
 }
 
-.file-upload-label-chitchat,
-.record-button-chitchat {
+.file-upload-label-chitchat {
     display: grid;
     place-items: center;
     width: 40px;
@@ -904,29 +937,13 @@
     transition: background 0.2s, border-color 0.2s, transform 0.15s;
 }
 
-.file-upload-label-chitchat:hover,
-.record-button-chitchat:hover {
+.file-upload-label-chitchat:hover {
     background: var(--cc-accent-soft);
     border-color: var(--cc-accent);
     transform: translateY(-1px);
 }
 
 #file-upload-chitchat { display: none; }
-
-.record-button-chitchat.recording {
-    color: var(--cc-danger);
-    background: var(--cc-input);
-    border-color: var(--cc-danger);
-}
-
-.audio-time-chitchat {
-    min-width: 40px;
-    margin-left: 0;
-    font: 500 12.5px var(--cc-mono);
-    color: var(--cc-danger);
-}
-
-.audio-time-chitchat:empty { display: none; }
 
 #send-button-chitchat {
     flex-shrink: 0;

@@ -20,7 +20,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const boys = ['/dp/boy1.jpg', '/dp/boy2.jpg', '/dp/boy3.jpg', '/dp/boy4.jpg', '/dp/boy5.jpg', '/dp/boy6.jpg'];
     const girls = ['/dp/girl1.jpg', '/dp/girl2.jpg', '/dp/girl3.jpg', '/dp/girl4.jpg', '/dp/girl5.jpg', '/dp/girl6.jpg', '/dp/ehe1.jpg', '/dp/ehe2.jpg'];
     let editorUrl = '';
-    let currentSessionCode = '';
+    let currentSessionId = '';
+    let currentAccessCode = '';
 
     function showError(message) {
         errorMessage.textContent = message;
@@ -72,110 +73,9 @@ document.addEventListener('DOMContentLoaded', () => {
         return name;
     }
 
-    function createDigitGlyph(digit) {
-        const glyph = document.createElement('span');
-        glyph.className = 'digit-glyph';
-        glyph.textContent = digit;
-        return glyph;
-    }
-
-    function renderCodeDigits(code) {
-        codeValue.classList.remove('is-rolling');
+    function renderAccessCode(code) {
         codeValue.textContent = code;
-        codeValue.setAttribute('aria-label', `Session code ${code.split('').join(' ')}`);
-    }
-
-    function prefersReducedMotion() {
-        return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    }
-
-    function shuffledDigits() {
-        const digits = Array.from({ length: 10 }, (_, digit) => String(digit));
-        for (let index = digits.length - 1; index > 0; index--) {
-            const swapIndex = Math.floor(Math.random() * (index + 1));
-            [digits[index], digits[swapIndex]] = [digits[swapIndex], digits[index]];
-        }
-        return digits;
-    }
-
-    function startCodeReels() {
-        codeValue.classList.add('is-rolling');
-        codeValue.textContent = '';
-        codeValue.setAttribute('aria-label', 'Generating session code');
-        const reels = [];
-
-        for (let position = 0; position < 2; position++) {
-            const viewport = document.createElement('span');
-            viewport.className = 'number-window';
-            viewport.setAttribute('aria-hidden', 'true');
-
-            const track = document.createElement('span');
-            track.className = 'digit-track';
-            const order = shuffledDigits();
-            for (let cycle = 0; cycle < 3; cycle++) {
-                for (const digit of order) {
-                    track.appendChild(createDigitGlyph(digit));
-                }
-            }
-
-            track.classList.add('is-spinning');
-            viewport.appendChild(track);
-            codeValue.appendChild(viewport);
-            reels.push({ track, order });
-        }
-
-        return reels;
-    }
-
-    function getTranslateY(transform) {
-        if (transform.indexOf('matrix3d(') === 0) {
-            return Number(transform.slice(9, -1).split(',')[13]) || 0;
-        }
-        if (transform.indexOf('matrix(') === 0) {
-            return Number(transform.slice(7, -1).split(',')[5]) || 0;
-        }
-        return 0;
-    }
-
-    function settleCodeReels(reels, code) {
-        if (!reels.length) {
-            renderCodeDigits(code);
-            return Promise.resolve();
-        }
-
-        sessionReadyStatus.textContent = 'SELECTING CODE';
-        return Promise.all(reels.map(({ track, order }, index) => new Promise((resolve) => {
-            const currentY = getTranslateY(window.getComputedStyle(track).transform);
-            const digitHeight = track.parentNode.getBoundingClientRect().height;
-            const targetDigit = Number(code[index]);
-            const currentPosition = Math.max(0, -currentY / digitHeight);
-            let targetPosition = order.indexOf(String(targetDigit));
-            while (targetPosition < currentPosition + 10) targetPosition += 10;
-            const duration = 760;
-            let timeoutId;
-            let completed = false;
-
-            const finish = () => {
-                if (completed) return;
-                completed = true;
-                window.clearTimeout(timeoutId);
-                track.removeEventListener('transitionend', onTransitionEnd);
-                resolve();
-            };
-
-            const onTransitionEnd = (event) => {
-                if (event.target === track && event.propertyName === 'transform') finish();
-            };
-
-            track.classList.remove('is-spinning');
-            track.style.transition = 'none';
-            track.style.transform = `translate3d(0, ${currentY}px, 0)`;
-            void track.offsetHeight;
-            track.addEventListener('transitionend', onTransitionEnd);
-            track.style.transition = `transform ${duration}ms var(--ease-smooth)`;
-            track.style.transform = `translate3d(0, ${-targetPosition * digitHeight}px, 0)`;
-            timeoutId = window.setTimeout(finish, duration + 40);
-        }))).then(() => renderCodeDigits(code));
+        codeValue.setAttribute('aria-label', `Session access code ${code.split('').join(' ')}`);
     }
 
     function fallbackCopy(text) {
@@ -244,20 +144,19 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     joinCode.addEventListener('input', () => {
-        joinCode.value = joinCode.value.replace(/\D/g, '').slice(0, 2);
+        joinCode.value = joinCode.value.replace(/[^A-Za-z0-9]/g, '').slice(0, 15);
         clearError();
     });
 
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get('error') === 'invalid') {
-        showError('That session is no longer available. Ask your teammate for the latest code.');
+        showError('That session is no longer available. Ask your teammate for a current session link.');
     }
 
     createButton.addEventListener('click', async () => {
         clearError();
         if (!getUserName()) return;
 
-        let digitReels = [];
         const codeLabel = codeDisplay.querySelector('.code-label');
         createButton.disabled = true;
         createButton.setAttribute('aria-busy', 'true');
@@ -269,30 +168,29 @@ document.addEventListener('DOMContentLoaded', () => {
         sessionCard.classList.add('is-generating');
         sessionCard.setAttribute('aria-busy', 'true');
         sessionReadyStatus.textContent = 'GENERATING CODE';
-        codeLabel.textContent = 'ROLLING ACCESS CODE';
+        codeLabel.textContent = 'CREATING ACCESS CODE';
 
         try {
-            if (prefersReducedMotion()) {
-                codeValue.classList.remove('is-rolling');
-                codeValue.textContent = '';
-                codeValue.setAttribute('aria-label', 'Generating session code');
-            } else {
-                digitReels = startCodeReels();
-            }
-
             const response = await fetch('/generate-session', {
                 headers: { Accept: 'application/json' }
             });
             const data = await response.json();
-            const sessionCode = String(data.sessionCode || '');
+            const sessionId = String(data.sessionId || '');
+            const accessCode = String(data.accessCode || '');
 
-            if (!response.ok || !/^\d{2}$/.test(sessionCode)) {
-                throw new Error(data.error || 'The server did not return a valid session code.');
+            if (!response.ok || !/^[A-Za-z0-9]{15}$/.test(sessionId) || !/^[A-Za-z0-9]{6}$/.test(accessCode)) {
+                throw new Error(data.error || 'The server did not return valid session credentials.');
             }
 
-            await settleCodeReels(digitReels, sessionCode);
-            currentSessionCode = sessionCode;
-            editorUrl = new URL(`/editor/${sessionCode}`, window.location.origin).href;
+            renderAccessCode(accessCode);
+            currentSessionId = sessionId;
+            currentAccessCode = accessCode;
+            try {
+                sessionStorage.setItem(`soniverse:access:${sessionId}`, accessCode);
+            } catch (error) {
+                console.warn('Could not save the session access code for automatic entry:', error);
+            }
+            editorUrl = new URL(`/editor/${sessionId}`, window.location.origin).href;
             shareLink.href = editorUrl;
             shareLink.textContent = editorUrl;
             codeLabel.textContent = 'YOUR ACCESS CODE';
@@ -301,12 +199,11 @@ document.addEventListener('DOMContentLoaded', () => {
             clearError();
         } catch (error) {
             console.error('Error generating session:', error);
-            if (currentSessionCode) {
-                renderCodeDigits(currentSessionCode);
+            if (currentSessionId) {
+                renderAccessCode(currentAccessCode);
             } else {
-                codeValue.classList.remove('is-rolling');
                 codeValue.textContent = '';
-                codeValue.setAttribute('aria-label', 'Session code not generated');
+                codeValue.setAttribute('aria-label', 'Session access code not generated');
                 codeDisplay.hidden = true;
                 sessionEmpty.hidden = false;
             }
@@ -335,8 +232,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!getUserName()) return;
 
         const code = joinCode.value.trim();
-        if (!/^\d{2}$/.test(code)) {
-            showError('Enter the two-digit session code shared by your teammate.');
+        if (!/^[A-Za-z0-9]{15}$/.test(code)) {
+            showError('Enter the 15-character session ID from your teammate’s link.');
             joinCode.focus();
             return;
         }

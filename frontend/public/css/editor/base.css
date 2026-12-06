@@ -262,11 +262,6 @@ body {
 
     align-items: center;
 }
-#codeDetails{
-    float: left;
-    align-self: center;
-    
-}
 .content {
     flex: 1;
     /* padding: 10px; */

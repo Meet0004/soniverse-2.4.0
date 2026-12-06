@@ -782,18 +782,62 @@ console.log("Name: " + myName + " | My DP: " + DP.src);
 //********************************** Collab **********************************
 //********************************** Collab **********************************
 //********************************** Collab **********************************
-//initial text to load (in case)
-socket.on('initial-code', (codeContent) => {
-    console.log("initial code pe aya")
-    editorInstance.setValue(codeContent);
-});
+const editorCodeFields = [
+    { field: 'code', event: 'code-update', editor: editorInstance, fallback: '// Start coding here' },
+    { field: 'html', event: 'code-update-html', editor: htmlEditor, fallback: '' },
+    { field: 'css', event: 'code-update-css', editor: cssEditor, fallback: '' },
+    { field: 'js', event: 'code-update-js', editor: jsEditor, fallback: '' }
+];
 
-// Keep the rest of your client-side code
-// socket.on("code-update", (content) => {
-//     if (editorInstance.getValue() !== content) {
-//         editorInstance.setValue(content);
-//     }
-// });
+socket.on('initial-code', async (encryptedSnapshot) => {
+    try {
+        const values = {};
+        await Promise.all(editorCodeFields.map(async ({ field, editor, fallback }) => {
+            const encryptedContent = encryptedSnapshot[field];
+            values[field] = encryptedContent
+                ? await window.sessionCrypto.decryptJson(encryptedContent)
+                : editor.getValue() || fallback;
+            if (typeof values[field] !== 'string') {
+                throw new TypeError(`Session ${field} content did not decrypt to text.`);
+            }
+        }));
+
+        isUpdating2 = true;
+        isUpdatinghtml = true;
+        isUpdatingcss = true;
+        isUpdatingjs = true;
+        for (const { field, editor } of editorCodeFields) {
+            editor.setValue(values[field]);
+        }
+        updatePreview();
+        window.setTimeout(() => {
+            isUpdating2 = false;
+            isUpdatinghtml = false;
+            isUpdatingcss = false;
+            isUpdatingjs = false;
+        }, 50);
+
+        sessionCryptoReady = true;
+        window.flushPendingEncryptedCodeUpdates();
+        sessionAuthGate.hidden = true;
+        sessionAuthError.textContent = '';
+        sessionAccessCodeInput.value = '';
+        sessionAccessCodeInput.disabled = false;
+        sessionAuthForm.querySelector('button[type="submit"]').disabled = false;
+        sessionAuthPending = false;
+
+        for (const { field, event } of editorCodeFields) {
+            if (!encryptedSnapshot[field]) {
+                window.emitEncryptedCodeUpdate(event, values[field]);
+            }
+        }
+    } catch (error) {
+        console.error('Could not decrypt the shared editor contents:', error);
+        socket.disconnect();
+        sessionEncryptionKey = null;
+        showSessionAuthError('Could not decrypt the shared code. Check the access code and try again.');
+    }
+});
 
 //********************************** Header details **********************************
 //********************************** Header details **********************************
@@ -806,16 +850,8 @@ socket.on('initial-code', (codeContent) => {
 let isUpdating = false;
 const statusElem = document.getElementById('connection-status');
 const usersCountElem = document.getElementById('users-count');
-const sessionCodeElem = document.getElementById('session-code');
 const copyLinkBtn = document.getElementById('copyShareLinkBtn');
 const copiedMessage = document.getElementById('copied-message');
-
-// get session code from URL
-const path = window.location.pathname;
-const sessionCode = path.split('/').pop();
-
-// session codeeee
-sessionCodeElem.textContent = sessionCode;        // DONE
 
 copyLinkBtn.addEventListener('click', () => {   
     const shareLink = window.location.href;
@@ -831,11 +867,11 @@ copyLinkBtn.addEventListener('click', () => {
 
 editorInstance.on("change", () => {
     if (!isUpdating2) {
-        socket.emit("code-update", editorInstance.getValue());
+        window.emitEncryptedCodeUpdate("code-update", editorInstance.getValue());
     }
 });
 
-socket.on("code-update", (content) => {
+window.onEncryptedCodeUpdate("code-update", (content) => {
     if (editorInstance.getValue() !== content) {
         isUpdating2 = true;
         editorInstance.setValue(content);

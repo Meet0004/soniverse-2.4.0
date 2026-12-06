@@ -10,6 +10,7 @@ const ngrok = require('ngrok');
 const fs = require('fs');
 const path = require('path');
 const multer = require('multer');
+const crypto = require('crypto');
 const app = express();
 app.use(cors());
 app.use(express.json());
@@ -211,6 +212,7 @@ app.use((req, res, next) => {
     res.setHeader("Content-Security-Policy", 
         "default-src 'self'; " +
         "img-src 'self' data: blob:; " +
+        "media-src 'self' blob:; " +
         "script-src 'self' 'unsafe-eval' 'unsafe-inline' " +
         "https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.14/ " +
         "https://cdn.socket.io " +
@@ -242,24 +244,84 @@ const rooms = {};
 
 
 const activeSessions = new Map();
+const SESSION_ID_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+const ACCESS_CODE_GROUPS = ['ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz', '0123456789'];
+const ACCESS_CODE_ALPHABET = SESSION_ID_ALPHABET;
+const SESSION_ID_LENGTH = 15;
+const ACCESS_CODE_LENGTH = 6;
+const ACCESS_PBKDF2_ITERATIONS = 310000;
+
+function generateRandomCode(length, alphabet) {
+    let value = '';
+    for (let index = 0; index < length; index++) {
+        value += alphabet[crypto.randomInt(alphabet.length)];
+    }
+    return value;
+}
+
+function generateAccessCode() {
+    const characters = ACCESS_CODE_GROUPS.map((group) => group[crypto.randomInt(group.length)]);
+    for (let index = characters.length; index < ACCESS_CODE_LENGTH; index++) {
+        characters.push(ACCESS_CODE_ALPHABET[crypto.randomInt(ACCESS_CODE_ALPHABET.length)]);
+    }
+    for (let index = characters.length - 1; index > 0; index--) {
+        const swapIndex = crypto.randomInt(index + 1);
+        [characters[index], characters[swapIndex]] = [characters[swapIndex], characters[index]];
+    }
+    return characters.join('');
+}
+
+function deriveAccessVerifier(sessionId, accessCode) {
+    return crypto.pbkdf2Sync(
+        accessCode,
+        `soniverse:${sessionId}:access`,
+        ACCESS_PBKDF2_ITERATIONS,
+        32,
+        'sha256'
+    );
+}
+
+function hasValidSessionCredentials(sessionId, accessProof) {
+    if (typeof sessionId !== 'string' || !/^[A-Za-z0-9]{15}$/.test(sessionId) ||
+        typeof accessProof !== 'string') {
+        return false;
+    }
+
+    const session = activeSessions.get(sessionId);
+    if (!session) return false;
+
+    const candidate = Buffer.from(accessProof, 'base64');
+    return candidate.length === session.accessVerifier.length &&
+        candidate.toString('base64') === accessProof &&
+        crypto.timingSafeEqual(candidate, session.accessVerifier);
+}
 
 // When creating a session, initialize with code content
 app.get('/generate-session', (req, res) => {
-    const sessionCode = Math.floor(10 + Math.random() * 90).toString();
+    let sessionId;
+    do {
+        sessionId = generateRandomCode(SESSION_ID_LENGTH, SESSION_ID_ALPHABET);
+    } while (activeSessions.has(sessionId));
+    const accessCode = generateAccessCode();
     
-    activeSessions.set(sessionCode, {
+    activeSessions.set(sessionId, {
         users: 0,
         created: new Date(),
-        code: '// Start coding here' // Store code in memory
+        accessVerifier: deriveAccessVerifier(sessionId, accessCode),
+        code: null,
+        html: null,
+        css: null,
+        js: null
     });
     
-    console.log(`New session created: ${sessionCode}`);
-    res.json({ sessionCode });
+    console.log(`New session created: ${sessionId}`);
+    res.set('Cache-Control', 'no-store');
+    res.json({ sessionId, accessCode });
 });
 
 
-app.get('/editor/:code', (req, res) => {
-    const code = req.params.code;
+app.get('/editor/:sessionId', (req, res) => {
+    const code = req.params.sessionId;
     
     if (!activeSessions.has(code)) {
         return res.redirect('/?error=invalid');
@@ -281,43 +343,42 @@ if (!fs.existsSync(uploadDir)) {
       cb(null, uploadDir);
     },
     filename: (req, file, cb) => {
-      // Create unique filename with original extension
-      const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-      const ext = path.extname(file.originalname);
-      cb(null, uniqueSuffix + ext);
+      cb(null, `${crypto.randomBytes(18).toString('hex')}.enc`);
     }
   });
   
   const upload = multer({ 
     storage,
     limits: {
-      fileSize: 10 * 1024 * 1024
+      fileSize: 10 * 1024 * 1024 + 16
     }
   });
   
-app.post('/upload', upload.single('file'), (req, res) => {
+function requireSessionUploadAccess(req, res, next) {
+    const sessionId = req.get('x-session-id');
+    const accessProof = req.get('x-session-proof');
+    if (!hasValidSessionCredentials(sessionId, accessProof)) {
+        return res.status(403).json({ error: 'Session authorization failed.' });
+    }
+    next();
+}
+
+app.post('/upload', requireSessionUploadAccess, upload.single('file'), (req, res) => {
     if (!req.file) {
       return res.status(400).json({ error: 'No file uploaded' });
     }
     
-    // return the file path that can be used in the client
     const filePath = `/uploads/${req.file.filename}`;
-    let fileType = 'file';
-    
-    if (req.file.mimetype.startsWith('image/')) {
-      fileType = 'image';
-    } else if (req.file.mimetype.startsWith('audio/')) {
-      fileType = 'audio';
+    res.json({ success: true, filePath });
+});
+
+io.use((socket, next) => {
+    const { sessionId, accessProof } = socket.handshake.auth || {};
+    if (!hasValidSessionCredentials(sessionId, accessProof)) {
+        return next(new Error('Invalid session ID or access code.'));
     }
-    
-    const originalName = req.file.originalname;
-    
-    res.json({ 
-      success: true, 
-      filePath,
-      fileType,
-      originalName
-    });
+    socket.data.sessionId = sessionId;
+    next();
 });
 
 io.on('connection', (socket) => {
@@ -326,14 +387,14 @@ io.on('connection', (socket) => {
     console.log("User connected:", socket.id);
     let sessionCode = null;
     
-    socket.on('join-session', (code) => {
-        console.log("koi toh session join kiyaaaaaaaaa")
-        sessionCode = code;
-
-        if (!activeSessions.has(code)) {
+    socket.on('join-session', (requestedSessionId) => {
+        const code = socket.data.sessionId;
+        if (requestedSessionId !== code || !activeSessions.has(code)) {
             socket.emit('error', 'Invalid session code');
             return;
         }
+        if (sessionCode === code) return;
+        sessionCode = code;
         
         socket.join(code);
         
@@ -344,8 +405,12 @@ io.on('connection', (socket) => {
         
         console.log(`Client joined session ${code}. Users in session: ${session.users}`);
         
-        // Send code from memory instead of reading from file
-        socket.emit('initial-code', session.code);
+        socket.emit('initial-code', {
+            code: session.code,
+            html: session.html,
+            css: session.css,
+            js: session.js
+        });
         
         io.to(code).emit('user-count', { count: session.users });
     });
@@ -354,7 +419,8 @@ io.on('connection', (socket) => {
     socket.on('code-update', (content) => {
         console.log("code update pe aya")
         if (!sessionCode || !activeSessions.has(sessionCode)) return;
-        
+        if (!content || typeof content.iv !== 'string' || typeof content.ciphertext !== 'string' ||
+            content.iv.length !== 16 || content.ciphertext.length > 900000) return;
         // Update code in memory
         const session = activeSessions.get(sessionCode);
         session.code = content;
@@ -365,10 +431,11 @@ io.on('connection', (socket) => {
     socket.on('code-update-html', (contenttt) => {
         console.log("code update html pe aya")
         if (!sessionCode || !activeSessions.has(sessionCode)) return;
-        
+        if (!contenttt || typeof contenttt.iv !== 'string' || typeof contenttt.ciphertext !== 'string' ||
+            contenttt.iv.length !== 16 || contenttt.ciphertext.length > 900000) return;
         // Update code in memory
         const session = activeSessions.get(sessionCode);
-        session.code = contenttt;
+        session.html = contenttt;
         
         socket.to(sessionCode).emit('code-update-html', contenttt);
     });
@@ -377,10 +444,11 @@ io.on('connection', (socket) => {
     socket.on('code-update-css', (contentcss) => {
         console.log("code update css pe aya")
         if (!sessionCode || !activeSessions.has(sessionCode)) return;
-        
+        if (!contentcss || typeof contentcss.iv !== 'string' || typeof contentcss.ciphertext !== 'string' ||
+            contentcss.iv.length !== 16 || contentcss.ciphertext.length > 900000) return;
         // Update code in memory
         const session = activeSessions.get(sessionCode);
-        session.code = contentcss;
+        session.css = contentcss;
         
         socket.to(sessionCode).emit('code-update-css', contentcss);
     });
@@ -388,10 +456,12 @@ io.on('connection', (socket) => {
     socket.on('code-update-js', (contentjs) => {
         console.log("code update js pe aya")
         if (!sessionCode || !activeSessions.has(sessionCode)) return;
+        if (!contentjs || typeof contentjs.iv !== 'string' || typeof contentjs.ciphertext !== 'string' ||
+            contentjs.iv.length !== 16 || contentjs.ciphertext.length > 900000) return;
 
         // Update code in memory
         const session = activeSessions.get(sessionCode);
-        session.code = contentjs;
+        session.js = contentjs;
 
         socket.to(sessionCode).emit('code-update-js', contentjs);
     });
@@ -461,60 +531,70 @@ io.on('connection', (socket) => {
         socket.to(sessionCode).emit('ice-candidate', candidate);
     });
 
-    socket.on('end-call', () => {
+    socket.on('end-call', (encryptedSignal) => {
         if (!sessionCode || !activeSessions.has(sessionCode)) return;
-        socket.to(sessionCode).emit('end-call');
+        if (!encryptedSignal || typeof encryptedSignal.ciphertext !== 'string') return;
+        socket.to(sessionCode).emit('end-call', encryptedSignal);
     });
     
     // --------------------- join ---------------------
 
-    socket.on('join', (username) => {
-        console.log("join pe aya")
+    socket.on('join', (requestedUsername, acknowledgeJoin) => {
+        const acknowledge = typeof acknowledgeJoin === 'function'
+            ? acknowledgeJoin
+            : () => {};
+        if (!sessionCode || typeof requestedUsername !== 'string') {
+            acknowledge({ error: 'Could not join the chat. Please try again.' });
+            return;
+        }
+
+        if (users[socket.id]) {
+            acknowledge({ username: users[socket.id] });
+            return;
+        }
+
+        const baseName = requestedUsername.trim();
+        if (!baseName) {
+            acknowledge({ error: 'Enter a name to join the chat.' });
+            return;
+        }
+
+        const roomUsers = io.sockets.adapter.rooms.get(sessionCode) || new Set();
+        const usedNames = new Set(Array.from(roomUsers)
+            .map((id) => users[id]?.toLowerCase())
+            .filter(Boolean));
+        let username = baseName;
+        let suffix = 2;
+        while (usedNames.has(username.toLowerCase())) {
+            username = `${baseName} (${suffix++})`;
+        }
+
         users[socket.id] = username;
-        socket.broadcast.emit('message', {  // This broadcasts to all connected clients
+        acknowledge({ username });
+        socket.to(sessionCode).emit('message', {
             user: 'System',
             text: `${username} has joined the chat`
         });
-        io.emit('usersList', Object.values(users));  // This sends to ALL connected clients
+        io.to(sessionCode).emit('usersList', Array.from(
+            io.sockets.adapter.rooms.get(sessionCode) || []
+        ).map((id) => users[id]).filter(Boolean));
     });
     
   
 
     // incoming messages
-    socket.on('sendMessage', (message) => {
-        console.log("msg send hua chat me")
-        if (sessionCode) {
-            io.to(sessionCode).emit('message', {  // This sends only to users in this session
-                user: users[socket.id],
-                text: message
-            });
-        }
+    socket.on('sendMessage', (encryptedMessage) => {
+        if (!sessionCode || !encryptedMessage || typeof encryptedMessage.ciphertext !== 'string') return;
+        io.to(sessionCode).emit('message', encryptedMessage);
     });
 
     // incoming file messages
-    socket.on('sendFile', (fileData) => {
-        console.log("file send hua chat me")
-        if(sessionCode){
-            console.log(sessionCode);
-            io.to(sessionCode).emit('fileMessage', {
-                user: users[socket.id],
-                ...fileData
-            })
-        }
+    socket.on('sendFile', (encryptedFileMessage) => {
+        if (!sessionCode || !encryptedFileMessage || typeof encryptedFileMessage.ciphertext !== 'string') return;
+        io.to(sessionCode).emit('fileMessage', encryptedFileMessage);
     });
 
     // incoming audio messages
-    socket.on('sendAudio', (audioData) => {
-        console.log("audio send hua chat me")
-        if(sessionCode){
-            console.log(sessionCode);
-            io.to(sessionCode).emit('audioMessage', {
-                user: users[socket.id],
-                ...audioData
-            });
-        }
-    });
-    
     // code execute hi ni horah hai , no console.log(sessionCode)
     // socket.on('typing', (isTyping) => {
     //     console.log("hojaaaaa") // ni horahhhhhh
@@ -558,13 +638,15 @@ io.on('connection', (socket) => {
             console.log(`Client left session ${sessionCode}. Users in session: ${session.users}`);
         }
         
-        if (users[socket.id]) {
-            io.emit('message', {
+        if (users[socket.id] && sessionCode) {
+            socket.to(sessionCode).emit('message', {
                 user: 'System',
                 text: `${users[socket.id]} has left the chat`
             });
             delete users[socket.id];
-            io.emit('usersList', Object.values(users));
+            io.to(sessionCode).emit('usersList', Array.from(
+                io.sockets.adapter.rooms.get(sessionCode) || []
+            ).map((id) => users[id]).filter(Boolean));
         }
         
         activeUsers--;
@@ -762,7 +844,7 @@ process.on('SIGINT', () => {
 // // Generate new session
 // app.get('/generate-session', (req, res) => {
 //     // Generate random 2-digit code
-//     const sessionCode = Math.floor(10 + Math.random() * 90).toString();
+//     const sessionCode = generateRandomCode(SESSION_ID_LENGTH, SESSION_ID_ALPHABET);
     
 //     // Create session folder if it doesn't exist
 //     const sessionDir = path.join(__dirname, 'sessions', sessionCode);

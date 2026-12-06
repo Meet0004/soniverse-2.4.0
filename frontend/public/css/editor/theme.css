@@ -196,7 +196,6 @@ body {
 
 #main-content .alldetailsmaybe,
 #main-content .alldetailsmaybe > span,
-#main-content #codeDetails,
 #main-content .users-count,
 #main-content #selected-lang-text,
 #main-content .dropdown-arrow {
@@ -219,10 +218,6 @@ body {
 
 #main-content .status.disconnected {
     color: #ff8c8c;
-}
-
-#main-content .session-code {
-    color: #65a8ff;
 }
 
 #main-content #copied-message {

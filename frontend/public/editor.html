@@ -58,6 +58,17 @@
 </head>
 
 <body>
+    <div id="session-auth-gate" class="session-auth-gate" role="dialog" aria-modal="true" aria-labelledby="session-auth-title">
+        <form id="session-auth-form" class="session-auth-card">
+            <h1 id="session-auth-title">Join this session</h1>
+            <p>Enter the six-character access code shared by the session owner. It is case-sensitive.</p>
+            <label for="session-access-code">Access code</label>
+            <input id="session-access-code" name="accessCode" type="text" minlength="6" maxlength="6" pattern="[A-Za-z0-9]{6}" autocomplete="one-time-code" autocapitalize="off" spellcheck="false" required>
+            <p id="session-auth-error" class="session-auth-error" role="alert"></p>
+            <button type="submit">Unlock session</button>
+            <p class="session-auth-create"><span>Don't have an access code?</span> <a href="/">Create a new session <span aria-hidden="true">&rarr;</span></a></p>
+        </form>
+    </div>
     <div id="icon-sidebar">
         <!-- Non-functional /icons -->
         <!-- <div class="icon active" id="logo"></div> -->

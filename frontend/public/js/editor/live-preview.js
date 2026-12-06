@@ -101,11 +101,11 @@ function updatePreview() {
 htmlEditor.on("change", () => {
     updatePreview();
     if (!isUpdatinghtml) {
-        socket.emit("code-update-html", htmlEditor.getValue());
+        window.emitEncryptedCodeUpdate("code-update-html", htmlEditor.getValue());
     }
 });
 
-socket.on("code-update-html", (contenttt) => {
+window.onEncryptedCodeUpdate("code-update-html", (contenttt) => {
     if (htmlEditor.getValue() !== contenttt) {
         isUpdatinghtml = true;
         htmlEditor.setValue(contenttt);
@@ -115,10 +115,10 @@ socket.on("code-update-html", (contenttt) => {
 cssEditor.on("change", () => {
     updatePreview();
     if (!isUpdatingcss) {
-        socket.emit("code-update-css", cssEditor.getValue());
+        window.emitEncryptedCodeUpdate("code-update-css", cssEditor.getValue());
     }
 })
-socket.on("code-update-css", (contentcss) => {
+window.onEncryptedCodeUpdate("code-update-css", (contentcss) => {
     if (cssEditor.getValue() !== contentcss) {
         isUpdatingcss = true;
         cssEditor.setValue(contentcss);
@@ -128,11 +128,11 @@ socket.on("code-update-css", (contentcss) => {
 jsEditor.on("change", () => {
     updatePreview();
     if (!isUpdatingjs) {
-        socket.emit("code-update-js", jsEditor.getValue());
+        window.emitEncryptedCodeUpdate("code-update-js", jsEditor.getValue());
     }
 })
 
-socket.on("code-update-js", (contentjs) => {
+window.onEncryptedCodeUpdate("code-update-js", (contentjs) => {
     if (jsEditor.getValue() !== contentjs) {
         isUpdatingjs = true;
         jsEditor.setValue(contentjs);

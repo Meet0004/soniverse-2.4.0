@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#f5f6f8">
-    <meta name="description" content="Create a Soniverse coding session or join your team with a two-digit code.">
+    <meta name="description" content="Create a Soniverse coding session or join your team with a session ID and access code.">
     <title>Soniverse | Code together</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,7 +26,7 @@
             <div class="home-main">
                 <section class="welcome-copy" aria-labelledby="welcome-title">
                     <h1 id="welcome-title">Code<br><span>together.</span></h1>
-                    <p class="welcome-description">A shared coding workspace for you and your team. Start a session, send the link, and build something great together.</p>
+                    <p class="welcome-description">Start a room, invite your team, and build together live.</p>
                     <div class="profile-field">
                         <label class="profile-label" for="username">Your name</label>
                         <div class="identity-picker">
@@ -62,8 +62,8 @@
                             <div class="session-card-top">
                                 <span class="session-status" aria-live="polite">READY WHEN YOU ARE</span>
                             </div>
-                            <div class="empty-code" aria-hidden="true"><kbd>–</kbd><kbd>–</kbd></div>
-                            <p class="empty-message">Generate a session to get your two-digit access code.</p>
+                            <div class="empty-code" aria-hidden="true"><kbd>–</kbd><kbd>–</kbd><kbd>–</kbd><kbd>–</kbd><kbd>–</kbd><kbd>–</kbd></div>
+                            <p class="empty-message">Start a room to reveal your access code.</p>
                         </div>
 
                         <div class="session-ready" id="code-display" hidden aria-live="polite">
@@ -84,7 +84,7 @@
                             </button>
                         </div>
                     </div>
-                    <p class="session-caption"><span aria-hidden="true">↳</span> Every teammate joins the same live workspace.</p>
+                    <p class="session-caption"><span aria-hidden="true">↳</span> One link. One shared workspace.</p>
                 </section>
             </div>
 
@@ -92,25 +92,25 @@
                 <section class="steps-card" aria-labelledby="steps-title">
                     <div class="card-heading">
                         <p class="eyebrow">QUICK GUIDE</p>
-                        <h2 id="steps-title">From idea to teamwork.</h2>
+                        <h2 id="steps-title">Ready, set, build.</h2>
                     </div>
                     <ol class="steps-list">
-                        <li><span class="step-number">01</span><span>Start a new session or enter a code</span></li>
-                        <li><span class="step-number">02</span><span>Share the access link with teammates</span></li>
-                        <li><span class="step-number">03</span><span>Code together in real time</span></li>
+                        <li><span class="step-number">01</span><span>Create a room</span></li>
+                        <li><span class="step-number">02</span><span>Share link + code</span></li>
+                        <li><span class="step-number">03</span><span>Build together</span></li>
                     </ol>
                 </section>
 
                 <section class="join-card" aria-labelledby="join-title">
                     <div class="join-copy">
                         <p class="eyebrow">JOIN YOUR TEAM</p>
-                        <h2 id="join-title">Have a session code?</h2>
-                        <p>Enter the two digits your teammate shared with you.</p>
+                        <h2 id="join-title">Have a session ID?</h2>
+                        <p>Enter the 15-character ID. You’ll need the access code next.</p>
                     </div>
                     <form id="join-form" class="join-form" novalidate>
-                        <label class="sr-only" for="join-code">Two-digit session code</label>
+                        <label class="sr-only" for="join-code">15-character session ID</label>
                         <div class="join-controls">
-                            <input type="text" id="join-code" inputmode="numeric" pattern="[0-9]{2}" maxlength="2" placeholder="00" autocomplete="one-time-code">
+                            <input type="text" id="join-code" minlength="15" maxlength="15" placeholder="Session ID" autocomplete="off" autocapitalize="off" spellcheck="false">
                             <button class="join-button" id="join-button" type="submit">Join <span aria-hidden="true">&rarr;</span></button>
                         </div>
                     </form>
