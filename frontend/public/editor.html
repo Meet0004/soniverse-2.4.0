@@ -69,6 +69,28 @@
             <p class="session-auth-create"><span>Don't have an access code?</span> <a href="/">Create a new session <span aria-hidden="true">&rarr;</span></a></p>
         </form>
     </div>
+    <div id="session-profile-gate" class="session-auth-gate session-profile-gate" hidden role="dialog" aria-modal="true" aria-labelledby="session-profile-title">
+        <form id="session-profile-form" class="session-auth-card session-profile-card">
+            <h1 id="session-profile-title">Set up your profile</h1>
+            <p>Choose the name and avatar style teammates will see in this session.</p>
+            <label for="session-profile-name">Your name</label>
+            <input id="session-profile-name" name="name" type="text" maxlength="40" autocomplete="name" required>
+            <fieldset class="session-profile-gender">
+                <legend>Avatar style</legend>
+                <label for="session-profile-gender-male">
+                    <input id="session-profile-gender-male" name="avatarStyle" type="radio" value="male" required>
+                    <span>Male avatar</span>
+                </label>
+                <label for="session-profile-gender-female">
+                    <input id="session-profile-gender-female" name="avatarStyle" type="radio" value="female" required>
+                    <span>Female avatar</span>
+                </label>
+            </fieldset>
+            <img id="session-profile-avatar" class="session-profile-avatar" src="/dp/default.jpg" alt="Selected avatar preview">
+            <p id="session-profile-error" class="session-auth-error" role="alert"></p>
+            <button type="submit">Continue to session</button>
+        </form>
+    </div>
     <div id="icon-sidebar">
         <!-- Non-functional /icons -->
         <!-- <div class="icon active" id="logo"></div> -->

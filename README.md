@@ -18,6 +18,8 @@ Soniverse is a browser-based collaborative development environment built for tea
 
 Creating a session gives you a link with a 15-character session ID and a separate 6-character access code. The ID and code use upper- and lowercase letters and numbers; the code includes at least one of each. The code is case-sensitive, so share it separately and enter it exactly as shown. The ID is visible in the link, so treat it as a room address, not as a secret.
 
+When someone opens a shared editor link directly, they enter the access code first, then confirm a display name and avatar style before using the session. This profile is saved in that browser.
+
 The server checks a one-way PBKDF2-SHA-256 proof (310,000 iterations) when someone connects. The browser uses the access code as the secret and the session ID as a per-session salt when deriving its encryption key. The ID keeps keys from being reused across sessions, but adds no secret strength because it is public. The key stays in the browser.
 
 ## What is encrypted

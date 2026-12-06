@@ -73,6 +73,18 @@ document.addEventListener('DOMContentLoaded', () => {
         return name;
     }
 
+    function markProfileCompleteForSession(sessionId) {
+        try {
+            const name = localStorage.getItem('myName');
+            const gender = localStorage.getItem('myGender');
+            if (name && name.trim() && (gender === 'male' || gender === 'female')) {
+                sessionStorage.setItem(`soniverse:profile:${sessionId}`, 'complete');
+            }
+        } catch (error) {
+            console.warn('Could not remember your profile for this session:', error);
+        }
+    }
+
     function renderAccessCode(code) {
         codeValue.textContent = code;
         codeValue.setAttribute('aria-label', `Session access code ${code.split('').join(' ')}`);
@@ -221,7 +233,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     enterEditor.addEventListener('click', () => {
-        if (editorUrl) window.location.assign(editorUrl);
+        if (editorUrl) {
+            markProfileCompleteForSession(currentSessionId);
+            window.location.assign(editorUrl);
+        }
     });
 
     copyLinkButton.addEventListener('click', copySessionLink);
@@ -238,6 +253,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        markProfileCompleteForSession(code);
         window.location.assign(`/editor/${code}`);
     });
 });

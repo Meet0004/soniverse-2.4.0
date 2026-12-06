@@ -764,6 +764,78 @@ function applyNeoTheme(){
 //     // Your compile logic here
 // });
 
+const sessionProfileGate = document.getElementById('session-profile-gate');
+const sessionProfileForm = document.getElementById('session-profile-form');
+const sessionProfileNameInput = document.getElementById('session-profile-name');
+const sessionProfileError = document.getElementById('session-profile-error');
+const sessionProfileAvatar = document.getElementById('session-profile-avatar');
+const sessionProfileGenderInputs = sessionProfileForm.querySelectorAll('input[name="avatarStyle"]');
+const sessionProfileStorageKey = `soniverse:profile:${sessionCode}`;
+const sessionProfileAvatars = {
+    male: ['/dp/boy1.jpg', '/dp/boy2.jpg', '/dp/boy3.jpg', '/dp/boy4.jpg', '/dp/boy5.jpg', '/dp/boy6.jpg'],
+    female: ['/dp/girl1.jpg', '/dp/girl2.jpg', '/dp/girl3.jpg', '/dp/girl4.jpg', '/dp/girl5.jpg', '/dp/girl6.jpg', '/dp/ehe1.jpg', '/dp/ehe2.jpg']
+};
+let sessionProfileComplete = false;
+try {
+    sessionProfileComplete = sessionStorage.getItem(sessionProfileStorageKey) === 'complete';
+} catch (error) {
+    console.warn('Could not read the session profile status:', error);
+}
+
+function chooseSessionProfileAvatar(gender) {
+    const avatars = sessionProfileAvatars[gender];
+    return avatars[Math.floor(Math.random() * avatars.length)];
+}
+
+function prepareSessionProfile() {
+    try {
+        const savedGender = localStorage.getItem('myGender');
+        sessionProfileNameInput.value = localStorage.getItem('myName') || '';
+        for (const input of sessionProfileGenderInputs) {
+            input.checked = input.value === savedGender;
+        }
+        sessionProfileAvatar.src = localStorage.getItem('mydp') || '/dp/default.jpg';
+    } catch (error) {
+        console.warn('Could not restore the saved profile:', error);
+    }
+}
+
+sessionProfileGenderInputs.forEach((input) => {
+    input.addEventListener('change', () => {
+        if (input.checked) sessionProfileAvatar.src = chooseSessionProfileAvatar(input.value);
+    });
+});
+
+sessionProfileForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const name = sessionProfileNameInput.value.trim();
+    const genderInput = sessionProfileForm.querySelector('input[name="avatarStyle"]:checked');
+    const gender = genderInput && genderInput.value;
+    if (!name || name.length > 40 || !sessionProfileAvatars[gender]) {
+        sessionProfileError.textContent = 'Enter your name and choose an avatar style to continue.';
+        return;
+    }
+
+    const avatar = sessionProfileAvatar.src.endsWith('/dp/default.jpg')
+        ? chooseSessionProfileAvatar(gender)
+        : sessionProfileAvatar.getAttribute('src');
+    try {
+        localStorage.setItem('myName', name);
+        localStorage.setItem('myGender', gender);
+        localStorage.setItem('mydp', avatar);
+        sessionStorage.setItem(sessionProfileStorageKey, 'complete');
+    } catch (error) {
+        console.warn('Could not save your profile:', error);
+    }
+
+    document.getElementById('myName').value = name;
+    document.getElementById('username-input-chitchat').value = name;
+    document.getElementById('displayPicture').src = avatar;
+    sessionProfileComplete = true;
+    sessionProfileError.textContent = '';
+    sessionProfileGate.hidden = true;
+});
+
 // username And DP  on client side
 const myName = localStorage.getItem('myName');
 document.getElementById('myName').value = myName
@@ -820,6 +892,11 @@ socket.on('initial-code', async (encryptedSnapshot) => {
         sessionCryptoReady = true;
         window.flushPendingEncryptedCodeUpdates();
         sessionAuthGate.hidden = true;
+        if (!sessionProfileComplete) {
+            prepareSessionProfile();
+            sessionProfileGate.hidden = false;
+            sessionProfileNameInput.focus();
+        }
         sessionAuthError.textContent = '';
         sessionAccessCodeInput.value = '';
         sessionAccessCodeInput.disabled = false;
