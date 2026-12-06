@@ -64,6 +64,16 @@
 .session-auth-gate[hidden] { display: none; }
 .session-profile-gate { z-index: 9999; }
 
+#session-auth-gate {
+    --session-gate-bg: #f5f6f8;
+    --session-gate-surface: #fff;
+    --session-gate-text: #191a1e;
+    --session-gate-muted: #747782;
+    --session-gate-border: #e6e8ed;
+    --session-gate-accent: #087df0;
+    background: var(--session-gate-bg);
+}
+
 .session-auth-card {
     width: min(100%, 420px);
     display: grid;
@@ -118,6 +128,7 @@
     width: min(100%, 640px);
     gap: 16px;
     padding: 12px 8px;
+    color: var(--session-gate-text);
     background: transparent;
     border: 0;
     border-radius: 0;
@@ -126,12 +137,14 @@
 
 #session-auth-form h1 {
     max-width: 10ch;
+    color: var(--session-gate-text);
     font-size: clamp(36px, 4.5vw, 54px);
     line-height: 1;
     letter-spacing: -0.055em;
 }
 
 #session-auth-form > p:not(.session-auth-create) {
+    color: var(--session-gate-muted);
     font-size: clamp(15px, 1.5vw, 17px);
 }
 
@@ -142,11 +155,12 @@
     align-items: center;
     gap: 10px;
     padding: 5px 13px 5px 5px;
-    color: var(--cc-text);
-    background: var(--cc-raised);
-    border: 1px solid var(--cc-border);
+    color: var(--session-gate-muted);
+    background: var(--session-gate-surface);
+    border: 1px solid var(--session-gate-border);
     border-radius: 999px;
     font-size: 14px;
+    box-shadow: 0 3px 12px rgba(30, 42, 60, 0.04);
 }
 
 .session-host-badge[hidden] { display: none; }
@@ -164,7 +178,7 @@
     font-weight: 700;
 }
 
-.session-host-badge strong { color: #fff; }
+.session-host-badge strong { color: var(--session-gate-text); }
 
 .session-code-entry {
     position: relative;
@@ -184,15 +198,15 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    border-bottom: 3px solid var(--cc-border-strong);
-    color: var(--cc-text);
+    border-bottom: 3px solid #d5d7dd;
+    color: var(--session-gate-text);
     font: 500 clamp(30px, 4vw, 46px)/1 var(--cc-mono);
     transition: border-color 140ms ease;
 }
 
 .session-code-entry:focus-within .session-code-slot.is-current {
     position: relative;
-    border-bottom-color: var(--cc-accent);
+    border-bottom-color: var(--session-gate-accent);
 }
 
 .session-code-entry:focus-within .session-code-slot.is-current::after {
@@ -201,7 +215,7 @@
     position: absolute;
     top: 16px;
     left: 50%;
-    background: var(--cc-accent);
+    background: var(--session-gate-accent);
     content: "";
     animation: session-code-caret 1s steps(2, start) infinite;
 }
@@ -228,24 +242,34 @@
     min-width: 185px;
     justify-self: end;
     padding: 14px 26px;
+    color: #fff;
+    background: var(--session-gate-accent);
     border-radius: 999px;
     font-size: 15px;
     transition: opacity 140ms ease, filter 140ms ease;
 }
 
 #session-auth-form button[type="submit"]:disabled {
-    color: var(--cc-dim);
-    background: var(--cc-raised);
-    border: 1px solid var(--cc-border);
+    color: var(--session-gate-muted);
+    background: var(--session-gate-border);
+    border: 1px solid var(--session-gate-border);
     opacity: 1;
     cursor: not-allowed;
 }
 
 #session-auth-form .session-auth-create {
     justify-self: start;
-    color: var(--cc-dim);
+    color: var(--session-gate-muted);
     font-size: 14px;
     text-align: left;
+}
+
+#session-auth-form .session-auth-create a {
+    color: var(--session-gate-accent);
+}
+
+#session-auth-form .session-auth-error {
+    color: #b42318;
 }
 
 @media (max-width: 600px) {
