@@ -1,4 +1,4 @@
-﻿# Soniverse
+# Soniverse 2.5.2
 
 ## Top Features
 - Live Code Editing – Code together with your teammates in real time.

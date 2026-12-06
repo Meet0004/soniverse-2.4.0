@@ -6,6 +6,11 @@ const sessionAuthGate = document.getElementById('session-auth-gate');
 const sessionAuthForm = document.getElementById('session-auth-form');
 const sessionAccessCodeInput = document.getElementById('session-access-code');
 const sessionAuthError = document.getElementById('session-auth-error');
+const sessionHostBadge = document.getElementById('session-host-badge');
+const sessionHostInitial = document.getElementById('session-host-initial');
+const sessionHostName = document.getElementById('session-host-name');
+const sessionCodeSlots = Array.from(document.querySelectorAll('.session-code-slot'));
+const unlockSessionButton = sessionAuthForm.querySelector('button[type="submit"]');
 const SESSION_CRYPTO_ITERATIONS = 310000;
 let sessionEncryptionKey = null;
 let sessionAuthPending = false;
@@ -14,6 +19,46 @@ const encryptedCodeSendQueues = new Map();
 const encryptedCodeReceiveQueues = new Map();
 const encryptedCodeHandlers = new Map();
 const pendingEncryptedCodeUpdates = [];
+
+async function loadSessionHost() {
+    try {
+        const response = await fetch(`/session/${encodeURIComponent(sessionCode)}/info`, {
+            headers: { Accept: 'application/json' }
+        });
+        if (response.status === 404) return;
+        if (!response.ok) throw new Error(`Host lookup failed with status ${response.status}.`);
+
+        const data = await response.json();
+        const hostName = typeof data.hostName === 'string' ? data.hostName.trim() : '';
+        if (!hostName) return;
+
+        sessionHostName.textContent = hostName;
+        sessionHostInitial.textContent = Array.from(hostName)[0].toUpperCase();
+        sessionHostBadge.hidden = false;
+    } catch (error) {
+        console.error('Could not load the session host name:', error);
+    }
+}
+
+function updateSessionCodeSlots() {
+    const value = sessionAccessCodeInput.value;
+    const isFocused = document.activeElement === sessionAccessCodeInput;
+    sessionCodeSlots.forEach((slot, index) => {
+        slot.textContent = value[index] || '';
+        slot.classList.toggle('is-current', isFocused && index === value.length && value.length < sessionCodeSlots.length);
+    });
+    unlockSessionButton.disabled = sessionAuthPending || sessionAccessCodeInput.disabled ||
+        !/^[A-Za-z0-9]{6}$/.test(value);
+}
+
+sessionAccessCodeInput.addEventListener('input', () => {
+    sessionAccessCodeInput.value = sessionAccessCodeInput.value.replace(/[^A-Za-z0-9]/g, '').slice(0, 6);
+    updateSessionCodeSlots();
+});
+sessionAccessCodeInput.addEventListener('focus', updateSessionCodeSlots);
+sessionAccessCodeInput.addEventListener('blur', updateSessionCodeSlots);
+updateSessionCodeSlots();
+loadSessionHost();
 
 function encodeBase64(bytes) {
     const data = new Uint8Array(bytes);
@@ -125,8 +170,8 @@ window.flushPendingEncryptedCodeUpdates = () => {
 function showSessionAuthError(message) {
     sessionAuthError.textContent = message;
     sessionAccessCodeInput.disabled = false;
-    sessionAuthForm.querySelector('button[type="submit"]').disabled = false;
     sessionAuthPending = false;
+    updateSessionCodeSlots();
 }
 
 sessionAuthForm.addEventListener('submit', async (event) => {
@@ -147,7 +192,7 @@ sessionAuthForm.addEventListener('submit', async (event) => {
     sessionAuthPending = true;
     sessionAuthError.textContent = 'Unlocking session…';
     sessionAccessCodeInput.disabled = true;
-    sessionAuthForm.querySelector('button[type="submit"]').disabled = true;
+    updateSessionCodeSlots();
 
     try {
         const [accessProof, encryptionBits] = await Promise.all([
@@ -185,7 +230,7 @@ socket.on('disconnect', () => {
     sessionAuthError.textContent = 'Connection lost. Reconnecting…';
     sessionAuthPending = true;
     sessionAccessCodeInput.disabled = true;
-    sessionAuthForm.querySelector('button[type="submit"]').disabled = true;
+    updateSessionCodeSlots();
 });
 
 socket.on('connect_error', (error) => {
@@ -204,6 +249,7 @@ try {
 }
 if (savedAccessCode) {
     sessionAccessCodeInput.value = savedAccessCode;
+    updateSessionCodeSlots();
     sessionAuthForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
 }
 

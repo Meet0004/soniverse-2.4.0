@@ -167,7 +167,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     createButton.addEventListener('click', async () => {
         clearError();
-        if (!getUserName()) return;
+        const hostName = getUserName();
+        if (!hostName) return;
 
         const codeLabel = codeDisplay.querySelector('.code-label');
         createButton.disabled = true;
@@ -184,7 +185,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             const response = await fetch('/generate-session', {
-                headers: { Accept: 'application/json' }
+                method: 'POST',
+                headers: {
+                    Accept: 'application/json',
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ hostName })
             });
             const data = await response.json();
             const sessionId = String(data.sessionId || '');

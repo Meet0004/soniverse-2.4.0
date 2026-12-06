@@ -123,6 +123,7 @@ input {
     flex: 1;
     display: flex;
     flex-direction: column;
+    justify-content: center;
 }
 
 .topbar {
@@ -301,12 +302,12 @@ input {
 }
 
 .home-main {
-    flex: 1;
+    flex: 0 1 auto;
     display: grid;
     grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
     align-items: center;
     gap: clamp(28px, 4vw, 56px);
-    padding: clamp(18px, 3vh, 32px) 0 18px;
+    padding: clamp(20px, 4vh, 36px) 0 18px;
 }
 
 .welcome-copy {
@@ -876,6 +877,10 @@ input {
 }
 
 @media (max-width: 760px) {
+    .page-shell > main {
+        justify-content: flex-start;
+    }
+
     .home-main {
         grid-template-columns: minmax(0, 1fr);
         gap: 26px;

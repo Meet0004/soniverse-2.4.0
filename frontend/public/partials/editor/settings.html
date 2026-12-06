@@ -7,6 +7,7 @@
                 <div class="eachsettings" data-settings="1">Customize Key Bindings</div>
                 <div class="eachsettings" data-settings="5">About Code Editor</div>
                 <div class="eachsettings" data-settings="6">About Us</div>
+                <div class="eachsettings" data-settings="7">Security</div>
             </div>
             <div class="right-settings-panel">
                 <div class="content content-3 active" >
@@ -356,6 +357,75 @@
                         </div>
                     </article>
                     <p class="about-creator-signoff">Thanks for exploring Soniverse.</p>
+                </section>
+
+                <section class="content content-7 about-settings security-settings" aria-labelledby="security-overview-title">
+                    <header class="about-settings-header">
+                        <span class="about-settings-eyebrow">SECURITY · VERSION 2.5.2</span>
+                        <h2 id="security-overview-title">How secure is Soniverse?</h2>
+                        <p>Here is what Soniverse protects, how it works, and what remains outside end-to-end encryption.</p>
+                    </header>
+
+                    <section class="about-settings-section" aria-labelledby="security-protections-title">
+                        <h3 id="security-protections-title">Protected during collaboration</h3>
+                        <div class="security-list">
+                            <article class="security-item">
+                                <span class="security-number" aria-hidden="true">01</span>
+                                <div>
+                                    <h4>Session access</h4>
+                                    <p>Every room has a random 15-character ID and a separate, case-sensitive 6-character code containing uppercase and lowercase letters and digits, with at least one of each. The server checks a PBKDF2-SHA-256 verifier (310,000 rounds) to slow guesses; the browser derives the encryption key from the code and room ID, and keeps it there.</p>
+                                </div>
+                            </article>
+                            <article class="security-item">
+                                <span class="security-number" aria-hidden="true">02</span>
+                                <div>
+                                    <h4>Chat, files, and shared code</h4>
+                                    <p>Chat text, attachment details, editor changes, and uploaded files are encrypted in your browser with AES-256-GCM before being sent. Each item uses a fresh 12-byte nonce, a one-time value used by encryption.</p>
+                                </div>
+                            </article>
+                            <article class="security-item">
+                                <span class="security-number" aria-hidden="true">03</span>
+                                <div>
+                                    <h4>Voice calls</h4>
+                                    <p>Call setup messages use AES-256-GCM. WebRTC separately encrypts live audio between callers using DTLS-SRTP.</p>
+                                </div>
+                            </article>
+                            <article class="security-item">
+                                <span class="security-number" aria-hidden="true">04</span>
+                                <div>
+                                    <h4>Share access carefully</h4>
+                                    <p>Use HTTPS and share the access code separately from the room link. A six-character code is short (about 35 bits of randomness); PBKDF2 slows guesses but cannot add strength to the code.</p>
+                                </div>
+                            </article>
+                        </div>
+                    </section>
+
+                    <section class="about-settings-section" aria-labelledby="security-limits-title">
+                        <h3 id="security-limits-title">What is not encrypted end to end</h3>
+                        <div class="security-list">
+                            <article class="security-item">
+                                <span class="security-number" aria-hidden="true">A</span>
+                                <div>
+                                    <h4>Whiteboard and session activity</h4>
+                                    <p>Whiteboard updates, display names, online-user lists, and typing indicators are not end-to-end encrypted.</p>
+                                </div>
+                            </article>
+                            <article class="security-item">
+                                <span class="security-number" aria-hidden="true">B</span>
+                                <div>
+                                    <h4>AI and code execution</h4>
+                                    <p>AI prompts go to the configured AI service, and code you run or compile goes to the configured code-execution service.</p>
+                                </div>
+                            </article>
+                            <article class="security-item">
+                                <span class="security-number" aria-hidden="true">C</span>
+                                <div>
+                                    <h4>Local browser copies</h4>
+                                    <p>The HTML, CSS, and JavaScript editors keep a separate local browser copy that is not encrypted at rest.</p>
+                                </div>
+                            </article>
+                        </div>
+                    </section>
                 </section>
             </div>
         </div>

@@ -296,17 +296,21 @@ function hasValidSessionCredentials(sessionId, accessProof) {
         crypto.timingSafeEqual(candidate, session.accessVerifier);
 }
 
-// When creating a session, initialize with code content
-app.get('/generate-session', (req, res) => {
+app.post('/generate-session', (req, res) => {
     let sessionId;
     do {
         sessionId = generateRandomCode(SESSION_ID_LENGTH, SESSION_ID_ALPHABET);
     } while (activeSessions.has(sessionId));
     const accessCode = generateAccessCode();
+    const submittedHostName = typeof req.body?.hostName === 'string'
+        ? req.body.hostName.trim().replace(/\s+/g, ' ')
+        : '';
+    const hostName = Array.from(submittedHostName).slice(0, 40).join('') || 'Session host';
     
     activeSessions.set(sessionId, {
         users: 0,
         created: new Date(),
+        hostName,
         accessVerifier: deriveAccessVerifier(sessionId, accessCode),
         code: null,
         html: null,
@@ -317,6 +321,16 @@ app.get('/generate-session', (req, res) => {
     console.log(`New session created: ${sessionId}`);
     res.set('Cache-Control', 'no-store');
     res.json({ sessionId, accessCode });
+});
+
+app.get('/session/:sessionId/info', (req, res) => {
+    const session = activeSessions.get(req.params.sessionId);
+    if (!session) {
+        return res.status(404).json({ error: 'Session not found.' });
+    }
+
+    res.set('Cache-Control', 'no-store');
+    res.json({ hostName: session.hostName });
 });
 
 
